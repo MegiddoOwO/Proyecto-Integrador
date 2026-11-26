@@ -1,6 +1,6 @@
 # Plan integral de Escanea y Entra
 
-Documento independiente de las entregas anteriores. Versión 1.3: redacción orientada al lector final, fuentes descritas por su título, instrucciones sin rutas absolutas e índice y citas sin color azul. Conserva la eliminación de la sección de reproducción de cálculos y las referencias ampliadas de la versión 1.2. Los CSV y las imágenes incorporados en la versión 1.1 se conservan. Corte: 13 de noviembre de 2026.
+Documento independiente de las entregas anteriores. Versión 1.4: atiende las correcciones anotadas en `../output/pdf/plan-integral-escanea-y-entra11.pdf`. Portada con los logos actuales (28 Aniversario TESCHA e ISC), título «Escanea y Entra» y carrera arriba; sin sangría después de títulos, tablas, notas y listas; listas alineadas al margen; texto justificado en tablas; sin subtítulos (ninguno llegaba a tres párrafos), con tablas y figuras numeradas, citadas en el texto y con nota de fuente (elaboración propia). La tabla de resultados del 13 de noviembre se titula «Comparación de tiempos». Corte: 13 de noviembre de 2026.
 
 - PDF para lectura: [plan-integral-escanea-y-entra.pdf](../output/pdf/plan-integral-escanea-y-entra.pdf).
 - Fuente editable: `plan-integral.tex`, `fuentes.bib` y la base compartida `../citas.bib`.

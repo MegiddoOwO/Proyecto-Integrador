@@ -13,6 +13,8 @@
 
 # PDF compilado (se genera con latexmk)
 trabajo.pdf
+output/
+tmp/
 
 # Configuración personal de Claude Code
 .claude/settings.local.json
