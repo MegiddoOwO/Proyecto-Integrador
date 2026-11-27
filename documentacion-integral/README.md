@@ -44,3 +44,15 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error plan-integral.tex
 La compilación necesita los logos de `../img/`, LaTeX, biber y los paquetes indicados en el preámbulo. Tras compilar se copia el PDF al destino de lectura. Para actualizar desde Sheets, primero reemplazar la copia de origen por una lectura nueva de la misma pestaña y revisar las comprobaciones del script.
 
 No se ejecutaron pruebas de cámara ni se instalaron dependencias en el prototipo externo. Se ejecutó el código original de análisis con la constante de ruta de `comun` aislada, para procesar exclusivamente los CSV sin importar los módulos de cámara. El informe diferencia código, evidencia histórica y propuestas pendientes.
+
+## Método PERT y ruta crítica
+
+PDF aparte que aplica, paso por paso, la «Guía Paso a Paso: Método PERT y Ruta Crítica» de Gestión de Proyectos de Software a las 23 actividades de la hoja del equipo: tabla de predecesoras, tres tiempos, TE y σ, estructura del nodo, recorrido hacia adelante y hacia atrás (con el cálculo de cada máx y mín), holguras, red de nodos resuelta en dos partes (A–K y K–W, ruta crítica en rojo) e interpretación.
+
+- Fuente: `pert-ruta-critica.tex`. Tablas y red: `generar_pert_ruta.py`, que escribe `pert-guia/` a partir de `pert-hoja-fuente.json`.
+- PDF para lectura: [pert-ruta-critica-escanea-y-entra.pdf](../output/pdf/pert-ruta-critica-escanea-y-entra.pdf).
+
+```bash
+python3 documentacion-integral/generar_pert_ruta.py
+cd documentacion-integral && latexmk -pdf pert-ruta-critica.tex
+```

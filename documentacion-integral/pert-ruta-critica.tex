@@ -1,0 +1,265 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-noindentfirst]{babel}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype,graphicx,booktabs,array,longtable,ragged2e,setspace,pdflscape}
+\usepackage{csquotes,caption,enumitem,etoolbox}
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{fuentes.bib}
+\addbibresource{../citas.bib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{azul}{HTML}{444444}
+\definecolor{critico}{HTML}{A43F35}
+\definecolor{suave}{HTML}{F3F3F3}
+\hypersetup{hidelinks,pdftitle={Escanea y Entra: Método PERT y ruta crítica}}
+% Texto justificado dentro de las tablas.
+\newcolumntype{P}[1]{>{\justifying\arraybackslash}p{#1}}
+\setlength{\JustifyingParindent}{0pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+% Títulos de tablas y figuras arriba, número en negritas y título en cursivas (APA).
+\captionsetup{labelfont=bf,textfont=it,labelsep=newline,justification=raggedright,singlelinecheck=false,skip=6pt,position=top}
+\setlength{\LTcapwidth}{\linewidth}
+% Sin sangría después de un título, una tabla, una figura, una nota o una lista.
+\makeatletter
+\newcommand{\sinsangria}{\@afterindentfalse\@afterheading}
+\makeatother
+\AfterEndEnvironment{longtable}{\addtocounter{table}{-1}\sinsangria}
+\AfterEndEnvironment{center}{\sinsangria}
+\AfterEndEnvironment{itemize}{\sinsangria}
+\AfterEndEnvironment{enumerate}{\sinsangria}
+\AfterEndEnvironment{quote}{\sinsangria}
+\setlist{leftmargin=*,labelindent=0pt,itemsep=0.2em,topsep=0.4em}
+\newcommand{\tablenote}[1]{\par\smallskip{\noindent\footnotesize\textit{Nota.} #1\par}\medskip\sinsangria}
+\newcommand{\figurenote}[1]{\tablenote{#1}}
+\newif\ifplantel
+\newcommand{\tescha}{\ifplantel TESCHA\else Tecnológico de Estudios Superiores de Chalco (TESCHA)\global\planteltrue\fi}
+% Filas generadas por generar_pert_ruta.py; \@@input es expandible dentro de las tablas.
+\makeatletter\newcommand{\filas}[1]{\@@input #1 }\makeatother
+% Título de tabla larga: mismo formato que \captionof.
+\newcommand{\titulotabla}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\captionof{table}{#1}\label{#2}\end{minipage}\par\nopagebreak}
+\setstretch{1.15}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0.15em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small ESCANEA Y ENTRA}
+\fancyhead[R]{\small Método PERT y ruta crítica}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{horizontal}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand{\l@section}[2]{%
+  \ifnum\c@tocdepth>\z@
+    \addpenalty\@secpenalty\addvspace{0.8em}%
+    \begingroup
+      \parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth
+      \leavevmode\normalfont #1\hfill\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi}
+\renewcommand{\tableofcontents}{%
+  \begin{center}\bfseries\contentsname\end{center}\vspace{0.6em}%
+  \begingroup\setstretch{1.5}\let\numberline\@gobble\@starttoc{toc}\endgroup}
+\makeatother
+
+\begin{document}
+\pagenumbering{gobble}
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\raisebox{-0.5\height}{\includegraphics[height=3cm]{../img/28ani.png}}\hfill
+\raisebox{-0.5\height}{\includegraphics[height=3cm]{../img/logo_isc.jpg}}
+\begin{center}
+\vspace{0.8cm}
+{\large Ingeniería en Sistemas Computacionales\par}
+\vspace{0.3cm}
+{\large Gestión de Proyectos de Software (grupo 4751, turno vespertino)\par}
+\vspace{2.1cm}
+{\LARGE\bfseries Escanea y Entra\par}
+\vspace{0.5cm}
+{\Large Método PERT y cálculo de la ruta crítica\par}
+\vspace{2.4cm}
+Juan Esteban Anzures Campos\\
+Daniel Arellano Palacios\\
+Ian Alexis Flores Martínez\\
+Miguel Ángel Jurado Delgadillo\\
+Juan Fernando Reyes Arguello\\
+Bryan Uriel Villegas Raymundo\par
+\vspace{1.2cm}
+Docente: Niza Lucero Alpízar Martínez
+\vfill
+Chalco, Estado de México\\
+27 de noviembre de 2026
+\end{center}
+\end{titlepage}
+\pagenumbering{arabic}
+\tableofcontents
+\clearpage
+
+\section{Propósito}
+Este documento aplica el método PERT y el cálculo de la ruta crítica al plan de trabajo de Escanea y Entra, prototipo de control de acceso con QR dinámico para el \tescha{}. Se siguen, en orden, los siete pasos de la guía de la materia: listar actividades y dependencias, estimar tres tiempos, calcular el tiempo esperado, dibujar la red de nodos, hacer el recorrido hacia adelante y hacia atrás, y obtener las holguras para identificar la ruta crítica.
+
+Las 23 actividades, sus dependencias y sus tres estimaciones provienen del plan PERT que elaboró el equipo \parencite{pertEquipo}. Todos los tiempos están en días hábiles. Los cálculos se hacen con fracciones exactas y se presentan con dos decimales; no se encadenan valores redondeados, de modo que la suma de dos cifras de las tablas puede diferir en una centésima del valor mostrado. Las fórmulas son las del esquema PERT clásico \parencite{cmuPert}.
+
+Las cifras son estimaciones de planeación. El cálculo parte del instante 0, sin fecha de calendario y sin descontar el avance que ya tienen algunas actividades.
+
+\section{Paso 1: actividades y dependencias}
+Se identificaron las tareas necesarias para terminar el proyecto, desde el planteamiento del problema hasta el informe final, y las actividades que deben concluir antes de iniciar cada una. Cada dependencia es de fin a inicio y sin desfase: una actividad comienza cuando terminan todas sus predecesoras. La Tabla~\ref{tab:paso1} es la tabla base del método.
+\titulotabla{Actividades del proyecto y sus predecesoras}{tab:paso1}
+\begin{longtable}{P{0.8cm}P{11.9cm}P{2.5cm}}
+\toprule ID & Descripción & Predecesoras \\ \midrule
+\endhead
+\filas{pert-guia/paso1.tex}
+\bottomrule
+\end{longtable}
+\tablenote{Elaboración propia a partir del plan PERT del equipo. A es la única actividad inicial y W la única final.}
+
+\section{Paso 2: tres tiempos por actividad}
+Para cada actividad se definieron tres escenarios de duración:
+\begin{enumerate}
+\item \textbf{Tiempo optimista (O):} el mínimo posible si todo sale bien.
+\item \textbf{Tiempo más probable (M):} lo que se espera en condiciones normales.
+\item \textbf{Tiempo pesimista (P):} el máximo si hay retrasos o complicaciones.
+\end{enumerate}
+
+En la hoja del equipo, M es el tiempo que se planeó para cada actividad, mientras que O y P se capturaron a mano. Los cinco días de la observación de línea base (H) y del piloto (U) vienen de la metodología del proyecto; por eso su tiempo optimista coincide con el más probable. Las tres estimaciones aparecen en la Tabla~\ref{tab:paso3}.
+
+\section{Paso 3: tiempo esperado y desviación estándar}
+El tiempo esperado (TE) es un promedio ponderado de los tres escenarios basado en la distribución beta. Para el análisis de dispersión se calcula además la desviación estándar ($\sigma$) de cada actividad:
+\[
+TE=\frac{O+4M+P}{6},\qquad \sigma=\frac{P-O}{6}.
+\]
+La Tabla~\ref{tab:paso3} muestra la sustitución de cada actividad en ambas fórmulas.
+\begin{center}\small\singlespacing\begin{minipage}{\linewidth}\centering
+\captionof{table}{Tres tiempos, tiempo esperado y desviación estándar}\label{tab:paso3}
+\begin{tabular}{lrrrcrcr}
+\toprule ID & O & M & P & Cálculo de TE & TE (días) & Cálculo de $\sigma$ & $\sigma$ \\ \midrule
+\filas{pert-guia/paso2-3.tex}
+\bottomrule
+\end{tabular}\end{minipage}
+\end{center}
+\tablenote{Elaboración propia con las estimaciones del plan PERT del equipo. La suma de los TE es trabajo total (días-actividad), no la duración del proyecto, porque varias actividades corren en paralelo. Las desviaciones no se suman; la dispersión de una ruta se obtiene con sus varianzas en la interpretación de resultados.}
+
+\section{Paso 4: red del proyecto}
+Cada actividad se representa con un nodo dividido en seis celdas, como en la Figura~\ref{fig:nodo}. En el centro van el identificador, el tiempo esperado y la holgura; en las esquinas, los inicios y fines tempranos y tardíos. Las flechas unen cada actividad con sus sucesoras según la Tabla~\ref{tab:paso1}.
+\begin{center}
+\captionof{figure}{Estructura de un nodo de la red}\label{fig:nodo}
+\begin{tikzpicture}[font=\small,celda/.style={draw=azul,minimum width=3.4cm,minimum height=0.8cm}]
+\node[celda] (es) at (0,0) {Inicio temprano (ES)};
+\node[celda] (id) at (3.4,0) {ID (TE)};
+\node[celda] (ef) at (6.8,0) {Fin temprano (EF)};
+\node[celda] (ls) at (0,-0.8) {Inicio tardío (LS)};
+\node[celda] (h) at (3.4,-0.8) {Holgura (H)};
+\node[celda] (lf) at (6.8,-0.8) {Fin tardío (LF)};
+\end{tikzpicture}
+\end{center}
+\figurenote{Elaboración propia con base en la guía de la materia.}
+
+Con 23 actividades, la red no cabe legible en una sola figura. Se divide en dos partes que se unen en K, la única actividad por la que pasan todas las ramas a la mitad del proyecto: la Figura~\ref{fig:red1} va de A a K (definición, exploración y diagnóstico) y la Figura~\ref{fig:red2} de K a W (construcción, integración y evaluación). Los círculos punteados son conectores: indican que la flecha continúa hacia o desde un nodo de la otra parte. Las dos figuras se presentan después del Paso 7, ya con los valores calculados.
+
+\section{Paso 5: recorrido hacia adelante}
+El recorrido hacia adelante obtiene lo más pronto que puede iniciar y terminar cada actividad, desde A hasta W:
+\begin{enumerate}
+\item \textbf{Inicio temprano (ES):} vale 0 en la actividad inicial; en las demás es el mayor fin temprano de sus predecesoras inmediatas.
+\item \textbf{Fin temprano (EF):} $EF = ES + TE$.
+\end{enumerate}
+
+La Tabla~\ref{tab:paso5} muestra de dónde sale cada inicio temprano. En las actividades con varias predecesoras (F, J, K, N, Q, S, U y W) se toma el máximo, porque la actividad no puede empezar hasta que termine la última de ellas.
+\titulotabla{Recorrido hacia adelante}{tab:paso5}
+\begin{longtable}{P{0.8cm}P{9.2cm}rrr}
+\toprule ID & Obtención del inicio temprano & ES & TE & EF \\ \midrule
+\endhead
+\filas{pert-guia/paso5.tex}
+\bottomrule
+\end{longtable}
+\tablenote{Elaboración propia. Días hábiles desde el inicio lógico del proyecto.}
+
+El fin temprano más alto es el de W, la actividad final: 57,83 días. Esa es la duración total esperada del proyecto.
+
+\section{Paso 6: recorrido hacia atrás}
+El recorrido hacia atrás obtiene lo más tarde que puede iniciar y terminar cada actividad sin retrasar el proyecto, desde W hasta A:
+\begin{enumerate}
+\item \textbf{Fin tardío (LF):} en la actividad final es la duración total del Paso 5; en las demás es el menor inicio tardío de sus sucesoras inmediatas.
+\item \textbf{Inicio tardío (LS):} $LS = LF - TE$.
+\end{enumerate}
+
+La Tabla~\ref{tab:paso6} sigue el orden inverso de la red. En las actividades con varias sucesoras (A, B, C, D, E, K y R) se toma el mínimo, porque si terminan después del primer inicio tardío de sus sucesoras retrasarían a esa rama.
+\titulotabla{Recorrido hacia atrás}{tab:paso6}
+\begin{longtable}{P{0.8cm}P{9.2cm}rrr}
+\toprule ID & Obtención del fin tardío & LF & TE & LS \\ \midrule
+\endhead
+\filas{pert-guia/paso6.tex}
+\bottomrule
+\end{longtable}
+\tablenote{Elaboración propia. Se parte de la duración total de 57,83 días obtenida en el recorrido hacia adelante.}
+
+El recorrido termina en A con un inicio tardío de 0, igual a su inicio temprano. Esa coincidencia comprueba que ambos recorridos son congruentes.
+
+\section{Paso 7: holguras y ruta crítica}
+La holgura es el tiempo que una actividad puede retrasarse sin mover la fecha de fin del proyecto:
+\[
+H = LS - ES \quad\mbox{o bien}\quad H = LF - EF.
+\]
+Las dos expresiones dan el mismo resultado en las 23 actividades. La Tabla~\ref{tab:paso7} reúne los cuatro tiempos de cada una y marca como críticas las que tienen holgura cero.
+\begin{center}\small\singlespacing\begin{minipage}{\linewidth}\centering
+\captionof{table}{Holguras y actividades críticas}\label{tab:paso7}
+\begin{tabular}{lrrrrrl}
+\toprule ID & ES & LS & EF & LF & H = LS $-$ ES & Crítica \\ \midrule
+\filas{pert-guia/paso7.tex}
+\bottomrule
+\end{tabular}\end{minipage}
+\end{center}
+\tablenote{Elaboración propia. Días hábiles.}
+
+Catorce actividades tienen holgura cero: A, B, C, H, J, K, L, O, P, Q, R, U, V y W. Al unirlas desde el inicio hasta el fin aparecen dos caminos continuos, porque la red se abre después de K y las ramas O y L--P llegan a Q al mismo tiempo (O dura 8,50 días y L más P también suman 8,50):
+\begin{quote}
+\textbf{Ruta crítica 1:} A $\rightarrow$ B $\rightarrow$ C $\rightarrow$ H $\rightarrow$ J $\rightarrow$ K $\rightarrow$ O $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ U $\rightarrow$ V $\rightarrow$ W.
+
+\textbf{Ruta crítica 2:} A $\rightarrow$ B $\rightarrow$ C $\rightarrow$ H $\rightarrow$ J $\rightarrow$ K $\rightarrow$ L $\rightarrow$ P $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ U $\rightarrow$ V $\rightarrow$ W.
+\end{quote}
+Ambas duran 57,83 días. Las dos comparten todas sus actividades salvo el tramo entre K y Q, que son ramas paralelas: no se recorren una tras otra.
+
+\begin{landscape}
+\thispagestyle{horizontal}
+\begin{center}
+\captionof{figure}{Red PERT resuelta, primera parte: de A a K}\label{fig:red1}
+\medskip
+\resizebox{\linewidth}{!}{\input{pert-guia/red-1.tex}}
+\end{center}
+\figurenote{Elaboración propia. Los nodos y las flechas en rojo forman la ruta crítica ($H = 0$). Los conectores N y S indican que E continúa hacia N y F hacia S en la segunda parte. Días hábiles; la posición de un nodo no representa su fecha.}
+\end{landscape}
+
+\begin{landscape}
+\thispagestyle{horizontal}
+\begin{center}
+\captionof{figure}{Red PERT resuelta, segunda parte: de K a W}\label{fig:red2}
+\medskip
+\resizebox{\linewidth}{!}{\input{pert-guia/red-2.tex}}
+\end{center}
+\figurenote{Elaboración propia. Los nodos y las flechas en rojo forman las dos rutas críticas ($H = 0$). Los conectores K, E y F vienen de la primera parte; las flechas que salen de K hacia L, M, N, O y T comparten el tramo inicial. Días hábiles.}
+\end{landscape}
+
+\section{Interpretación de resultados}
+La duración total esperada del proyecto es de 57,83 días hábiles, el fin temprano de W. La suma de los tiempos esperados de todas las actividades es de 107,83 días-actividad; la diferencia se debe a que varias ramas avanzan en paralelo.
+
+Los nodos donde convergen varias ramas explican la ruta:
+\begin{itemize}
+\item \textbf{J} depende de G y de H. Toma el mayor fin temprano, máx(19,50; 19,67) = 19,67, que es el de H. Por eso H es crítica y G queda con 0,17 días de holgura.
+\item \textbf{K} depende de I y de J. J termina en 22,83 e I en 13,67, así que la redacción de requisitos de protección de datos (I) puede retrasarse 9,17 días.
+\item \textbf{Q} espera a M, N, O y P. O y P terminan en 36,50 días, ambas en la ruta crítica; M y N terminan antes y tienen 1,33 y 1,17 días de holgura.
+\item \textbf{U} depende de R y de T. La autorización del plantel (T) termina en 33,50 y R en 45,00, de modo que T tiene 11,50 días de holgura.
+\item \textbf{W} depende de S y de V. V termina en 53,50 y S en 48,33; la comparación de banco entre facial, QR y NFC (S) tiene 5,17 días de holgura.
+\end{itemize}
+
+La rama facial (D, E y F) es la de mayor holgura: 17,50 días para D y E y 35,33 para F. Puede atenderse cuando el resto del equipo no esté ocupado en actividades críticas, siempre que E termine a tiempo para el lector QR (N).
+
+Un retraso en cualquiera de las catorce actividades críticas mueve el fin del proyecto en la misma cantidad. G, M y N tampoco deben descuidarse: con menos de día y medio de holgura, un retraso pequeño las convierte en críticas. El cálculo supone recursos suficientes para trabajar las ramas en paralelo; si una misma persona tiene a su cargo dos actividades simultáneas, la holgura real es menor.
+
+Para el análisis de dispersión se suman las varianzas ($\sigma^2$) de las actividades de cada ruta, suponiendo que sus duraciones son independientes. La ruta 1 tiene una desviación estándar de 2,68 días y la ruta 2 de 2,49 días. Son valores por ruta: como dos rutas críticas llegan a Q y a W, no deben usarse como una probabilidad de terminar en una fecha.
+
+\clearpage
+\printbibliography[title={Referencias}]
+\end{document}
