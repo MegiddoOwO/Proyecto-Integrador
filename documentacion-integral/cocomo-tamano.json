@@ -1,0 +1,30 @@
+{
+  "nota": "Tamaño en líneas lógicas de código (sin comentarios ni líneas en blanco). El prototipo facial está medido; los demás son estimaciones iniciales de tres puntos (O, M, P) por confirmar con el equipo. Al cambiar un valor, correr generar_cocomo.py y recompilar pert-ruta-critica.tex.",
+  "medidos": [
+    {"id": "D", "componente": "Prototipo de reconocimiento facial (registro, reconocimiento, vida, sesión y análisis)", "lenguaje": "Python", "loc": 563,
+     "origen": "Conteo de evidencias/avances-2026-10-13: comun.py 119, reconocer.py 133, registrar.py 78, sesion.py 59, vida.py 133, analizar.py 41. No incluye descargar_modelos.py ni borrar_datos.py, que no están en la copia."}
+  ],
+  "estimados": [
+    {"id": "E", "componente": "Firmware del ESP32-CAM como cámara de red", "lenguaje": "C++ (Arduino)", "O": 150, "M": 250, "P": 400},
+    {"id": "L", "componente": "Generación y validación de QR dinámicos con HMAC (servidor)", "lenguaje": "Python", "O": 250, "M": 400, "P": 700},
+    {"id": "M", "componente": "Base de datos de ingresos y panel web", "lenguaje": "Python, SQL, HTML y JavaScript", "O": 600, "M": 1000, "P": 1600},
+    {"id": "N", "componente": "Firmware del lector QR en el ESP32-CAM", "lenguaje": "C++ (Arduino)", "O": 250, "M": 400, "P": 700},
+    {"id": "O", "componente": "Controlador ESP32 del torniquete", "lenguaje": "C++ (Arduino)", "O": 150, "M": 250, "P": 450},
+    {"id": "P", "componente": "Pruebas automatizadas de códigos vencidos, repetidos, alterados y desfase de reloj", "lenguaje": "Python", "O": 200, "M": 350, "P": 600},
+    {"id": "Q", "componente": "Integración y configuración del prototipo", "lenguaje": "Python y C++", "O": 100, "M": 200, "P": 400}
+  ],
+  "modo": "orgánico",
+  "horas_por_persona_mes": 152,
+  "integrantes": 6,
+  "dias_habiles_por_mes": 21,
+  "multiplicadores": [
+    {"clave": "RELY", "nombre": "Fiabilidad requerida del software", "nivel": "Alto", "valor": 1.15,
+     "razon": "El sistema decide si una persona entra al plantel; un error deja pasar a alguien sin autorización o bloquea a un estudiante."},
+    {"clave": "CPLX", "nombre": "Complejidad del producto", "nivel": "Alto", "valor": 1.15,
+     "razon": "Combina firmware en microcontroladores, firma HMAC con vigencia, servidor, base de datos y control de un mecanismo físico."},
+    {"clave": "AEXP", "nombre": "Experiencia en la aplicación", "nivel": "Bajo", "valor": 1.13,
+     "razon": "Es el primer sistema de control de acceso que desarrolla el equipo."},
+    {"clave": "VEXP", "nombre": "Experiencia con la plataforma", "nivel": "Bajo", "valor": 1.10,
+     "razon": "El equipo empezó a trabajar con ESP32 y ESP32-CAM en este proyecto."}
+  ]
+}

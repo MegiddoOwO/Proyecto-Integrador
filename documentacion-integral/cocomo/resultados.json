@@ -1,0 +1,94 @@
+{
+  "cifras": {
+    "LocMedido": "563",
+    "KlocEsp": "3,55",
+    "KlocOpt": "2,26",
+    "KlocPes": "5,41",
+    "EAF": "1,644",
+    "EBas": "9,09",
+    "DBas": "5,78",
+    "PBas": "1,57",
+    "HBas": "1\\,382",
+    "HPerBas": "230",
+    "HSemBas": "19,9",
+    "EInt": "19,92",
+    "DInt": "7,79",
+    "PInt": "2,56",
+    "HInt": "3\\,028",
+    "HPerInt": "505",
+    "HSemInt": "43,6",
+    "HSemBasOpt": "12,4",
+    "HSemIntPes": "67,9",
+    "DiasPert": "57,83",
+    "SemPert": "11,6",
+    "MesesPert": "2,75",
+    "HorasPM": "152",
+    "Integrantes": "6"
+  },
+  "escenarios": {
+    "basico": [
+      {
+        "escenario": "Optimista",
+        "kloc": 2.263,
+        "esfuerzo": 5.657571136790401,
+        "duracion": 4.829914218503406,
+        "personas": 1.1713605834066867,
+        "horas": 859.9508127921409,
+        "horas_persona": 143.32513546535682,
+        "horas_semana": 12.391936318982953
+      },
+      {
+        "escenario": "Esperado",
+        "kloc": 3.5546666666666664,
+        "esfuerzo": 9.089710834276,
+        "duracion": 5.783477286530665,
+        "personas": 1.5716688047596092,
+        "horas": 1381.636046809952,
+        "horas_persona": 230.27267446832533,
+        "horas_semana": 19.909447904921784
+      },
+      {
+        "escenario": "Pesimista",
+        "kloc": 5.413,
+        "esfuerzo": 14.135825330190103,
+        "duracion": 6.840093736633614,
+        "personas": 2.0666128088980136,
+        "horas": 2148.6454501888957,
+        "horas_persona": 358.1075750314826,
+        "horas_semana": 30.962093639242838
+      }
+    ],
+    "intermedio": [
+      {
+        "escenario": "Optimista",
+        "kloc": 2.263,
+        "esfuerzo": 12.400396427610392,
+        "duracion": 6.507969741146536,
+        "personas": 1.905417038006351,
+        "horas": 1884.8602569967795,
+        "horas_persona": 314.14337616612994,
+        "horas_semana": 27.16093516912761
+      },
+      {
+        "escenario": "Esperado",
+        "kloc": 3.5546666666666664,
+        "esfuerzo": 19.923040299818936,
+        "duracion": 7.79282891508838,
+        "personas": 2.556586384341659,
+        "horas": 3028.3021255724784,
+        "horas_persona": 504.7170209287464,
+        "horas_semana": 43.63799247179202
+      },
+      {
+        "escenario": "Pesimista",
+        "kloc": 5.413,
+        "esfuerzo": 30.983231794635042,
+        "duracion": 9.216545274050631,
+        "personas": 3.36169691281927,
+        "horas": 4709.451232784527,
+        "horas_persona": 784.9085387974211,
+        "horas_semana": 67.86343928734404
+      }
+    ]
+  }
+}

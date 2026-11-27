@@ -50,9 +50,11 @@ No se ejecutaron pruebas de cámara ni se instalaron dependencias en el prototip
 PDF aparte que aplica, paso por paso, la «Guía Paso a Paso: Método PERT y Ruta Crítica» de Gestión de Proyectos de Software a las 23 actividades de la hoja del equipo: tabla de predecesoras, tres tiempos, TE y σ, estructura del nodo, recorrido hacia adelante y hacia atrás (con el cálculo de cada máx y mín), holguras, red de nodos resuelta en dos partes (A–K y K–W, ruta crítica en rojo) e interpretación.
 
 - Fuente: `pert-ruta-critica.tex`. Tablas y red: `generar_pert_ruta.py`, que escribe `pert-guia/` a partir de `pert-hoja-fuente.json`.
+- COCOMO básico e intermedio (modo orgánico) en el mismo PDF: tamaño por componente en `cocomo-tamano.json` (el facial está medido; los componentes QR son estimaciones de tres puntos por confirmar) y multiplicadores de esfuerzo con su razón. `generar_cocomo.py` escribe `cocomo/` (tablas y `cifras.tex`, que el texto usa como macros) y toma la duración de `pert-guia/resultados.json`.
 - PDF para lectura: [pert-ruta-critica-escanea-y-entra.pdf](../output/pdf/pert-ruta-critica-escanea-y-entra.pdf).
 
 ```bash
 python3 documentacion-integral/generar_pert_ruta.py
+python3 documentacion-integral/generar_cocomo.py
 cd documentacion-integral && latexmk -pdf pert-ruta-critica.tex
 ```

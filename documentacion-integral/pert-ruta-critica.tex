@@ -16,7 +16,7 @@
 \definecolor{azul}{HTML}{444444}
 \definecolor{critico}{HTML}{A43F35}
 \definecolor{suave}{HTML}{F3F3F3}
-\hypersetup{hidelinks,pdftitle={Escanea y Entra: Método PERT y ruta crítica}}
+\hypersetup{hidelinks,pdftitle={Escanea y Entra: Método PERT, ruta crítica y COCOMO}}
 % Texto justificado dentro de las tablas.
 \newcolumntype{P}[1]{>{\justifying\arraybackslash}p{#1}}
 \setlength{\JustifyingParindent}{0pt}
@@ -40,6 +40,10 @@
 \newcommand{\tescha}{\ifplantel TESCHA\else Tecnológico de Estudios Superiores de Chalco (TESCHA)\global\planteltrue\fi}
 % Filas generadas por generar_pert_ruta.py; \@@input es expandible dentro de las tablas.
 \makeatletter\newcommand{\filas}[1]{\@@input #1 }\makeatother
+% Encabezado de tabla en varios renglones.
+\newcommand{\cab}[2]{\parbox[b]{#1}{\centering #2}}
+% Cifras de COCOMO generadas por generar_cocomo.py.
+\input{cocomo/cifras.tex}
 % Título de tabla larga: mismo formato que \captionof.
 \newcommand{\titulotabla}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\captionof{table}{#1}\label{#2}\end{minipage}\par\nopagebreak}
 \setstretch{1.15}
@@ -47,7 +51,7 @@
 \setlength{\parskip}{0.15em}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small ESCANEA Y ENTRA}
-\fancyhead[R]{\small Método PERT y ruta crítica}
+\fancyhead[R]{\small PERT, ruta crítica y COCOMO}
 \fancyfoot[C]{\thepage}
 \fancypagestyle{horizontal}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 
@@ -80,7 +84,7 @@
 \vspace{2.1cm}
 {\LARGE\bfseries Escanea y Entra\par}
 \vspace{0.5cm}
-{\Large Método PERT y cálculo de la ruta crítica\par}
+{\Large Método PERT, ruta crítica y estimación COCOMO\par}
 \vspace{2.4cm}
 Juan Esteban Anzures Campos\\
 Daniel Arellano Palacios\\
@@ -104,7 +108,9 @@ Este documento aplica el método PERT y el cálculo de la ruta crítica al plan 
 
 Las 23 actividades, sus dependencias y sus tres estimaciones provienen del plan PERT que elaboró el equipo \parencite{pertEquipo}. Todos los tiempos están en días hábiles. Los cálculos se hacen con fracciones exactas y se presentan con dos decimales; no se encadenan valores redondeados, de modo que la suma de dos cifras de las tablas puede diferir en una centésima del valor mostrado. Las fórmulas son las del esquema PERT clásico \parencite{cmuPert}.
 
-Las cifras son estimaciones de planeación. El cálculo parte del instante 0, sin fecha de calendario y sin descontar el avance que ya tienen algunas actividades.
+Después del PERT se aplica el modelo COCOMO, básico e intermedio, para estimar el esfuerzo que exige el software del prototipo y compararlo con la duración que da la ruta crítica.
+
+Las cifras son estimaciones de planeación. El cálculo del PERT parte del instante 0, sin fecha de calendario y sin descontar el avance que ya tienen algunas actividades.
 
 \section{Paso 1: actividades y dependencias}
 Se identificaron las tareas necesarias para terminar el proyecto, desde el planteamiento del problema hasta el informe final, y las actividades que deben concluir antes de iniciar cada una. Cada dependencia es de fin a inicio y sin desfase: una actividad comienza cuando terminan todas sus predecesoras. La Tabla~\ref{tab:paso1} es la tabla base del método.
@@ -259,6 +265,84 @@ La rama facial (D, E y F) es la de mayor holgura: 17,50 días para D y E y 35,33
 Un retraso en cualquiera de las catorce actividades críticas mueve el fin del proyecto en la misma cantidad. G, M y N tampoco deben descuidarse: con menos de día y medio de holgura, un retraso pequeño las convierte en críticas. El cálculo supone recursos suficientes para trabajar las ramas en paralelo; si una misma persona tiene a su cargo dos actividades simultáneas, la holgura real es menor.
 
 Para el análisis de dispersión se suman las varianzas ($\sigma^2$) de las actividades de cada ruta, suponiendo que sus duraciones son independientes. La ruta 1 tiene una desviación estándar de 2,68 días y la ruta 2 de 2,49 días. Son valores por ruta: como dos rutas críticas llegan a Q y a W, no deben usarse como una probabilidad de terminar en una fecha.
+
+\section{COCOMO: tamaño del software}
+COCOMO (\textit{Constructive Cost Model}) estima el esfuerzo, la duración y el personal de un desarrollo a partir del tamaño del software, medido en miles de líneas de código (KLOC) \parencite{boehm1984economics}. Complementa al PERT: el PERT ordena las 23 actividades en el tiempo y COCOMO estima cuánto trabajo de programación implican las que producen software (D, E, L, M, N, O, P y Q). La investigación, el diagnóstico, la autorización, el piloto y el informe no se incluyen, porque no generan código.
+
+El tamaño es el dato de entrada del modelo. Solo el prototipo de reconocimiento facial tiene código: sus seis programas suman \cocomoLocMedido{} líneas lógicas, sin comentarios ni líneas en blanco. Los demás componentes todavía no existen, así que su tamaño se estima con tres valores (optimista, más probable y pesimista) y el mismo promedio ponderado del Paso 3. La Tabla~\ref{tab:tamano} reúne ambos casos.
+\begin{center}\small\singlespacing\begin{minipage}{\linewidth}\centering
+\captionof{table}{Tamaño del software por componente}\label{tab:tamano}
+\begin{tabular}{lP{6.3cm}P{3.1cm}rrrr}
+\toprule ID & Componente & Lenguaje & O & M & P & Esperado \\ \midrule
+\filas{cocomo/tamano.tex}
+\bottomrule
+\end{tabular}\end{minipage}
+\end{center}
+\tablenote{Elaboración propia. Las claves son las de la actividad del PERT que produce cada componente. El tamaño facial se contó en la copia de \texttt{evidencias/avances-2026-10-13}, que no incluye los programas para descargar modelos y borrar datos. Los demás valores son estimaciones iniciales por confirmar con el equipo; se capturan en \texttt{cocomo-tamano.json}.}
+
+El tamaño esperado es de \cocomoKlocEsp{} KLOC, con un intervalo de \cocomoKlocOpt{} a \cocomoKlocPes{} KLOC entre los escenarios optimista y pesimista. El componente más grande es el panel web con su base de datos (M).
+
+\section{COCOMO básico}
+Se usa el modo orgánico, que corresponde a un equipo pequeño que desarrolla un producto de tamaño reducido con requisitos conocidos y pocas restricciones externas. Sus ecuaciones dan el esfuerzo en personas-mes, el tiempo de desarrollo en meses y el personal promedio:
+\[
+\mathrm{Esfuerzo}=2{,}4\,(\mathrm{KLOC})^{1{,}05},\qquad
+\mathrm{Tiempo}=2{,}5\,(\mathrm{Esfuerzo})^{0{,}38},\qquad
+\mathrm{Personal}=\frac{\mathrm{Esfuerzo}}{\mathrm{Tiempo}}.
+\]
+Una persona-mes equivale a \cocomoHorasPM{} horas de trabajo \parencite{boehm1984economics}. Para relacionar el resultado con el equipo, las horas totales se reparten entre los \cocomoIntegrantes{} integrantes a lo largo de las \cocomoSemPert{} semanas que dura el proyecto según el PERT (\cocomoDiasPert{} días hábiles). La Tabla~\ref{tab:cocomobasico} aplica las ecuaciones a los tres escenarios de tamaño.
+\begin{center}\small\singlespacing\begin{minipage}{\linewidth}\centering
+\captionof{table}{Resultados del COCOMO básico}\label{tab:cocomobasico}
+\begin{tabular}{lrrrrrr}
+\toprule Escenario & KLOC & \cab{2cm}{Esfuerzo (personas-mes)} & \cab{1.4cm}{Tiempo (meses)} & Personal & Horas & \cab{2.6cm}{Horas por semana e integrante} \\ \midrule
+\filas{cocomo/basico.tex}
+\bottomrule
+\end{tabular}\end{minipage}
+\end{center}
+\tablenote{Elaboración propia con las ecuaciones del modo orgánico \parencite{boehm1984economics}. Horas = esfuerzo $\times$ \cocomoHorasPM. La última columna divide las horas entre \cocomoIntegrantes{} integrantes y \cocomoSemPert{} semanas.}
+
+Con el tamaño esperado, el desarrollo requiere \cocomoEBas{} personas-mes (\cocomoHBas{} horas). COCOMO lo programaría en \cocomoDBas{} meses con \cocomoPBas{} personas de tiempo completo.
+
+\section{COCOMO intermedio}
+El modelo intermedio ajusta el esfuerzo con quince multiplicadores que describen el producto, la plataforma, el personal y el proyecto. Su producto es el factor de ajuste del esfuerzo (EAF), y en modo orgánico el coeficiente pasa de 2,4 a 3,2:
+\[
+\mathrm{Esfuerzo}=3{,}2\,(\mathrm{KLOC})^{1{,}05}\times\mathrm{EAF}.
+\]
+El tiempo y el personal se calculan con las mismas ecuaciones del modelo básico. La Tabla~\ref{tab:multiplicadores} muestra los cuatro multiplicadores que se apartan del nivel nominal, con el valor que les asigna el modelo \parencite{boehm1984economics}.
+\begin{center}\small\singlespacing\begin{minipage}{\linewidth}\centering
+\captionof{table}{Multiplicadores de esfuerzo distintos de nominal}\label{tab:multiplicadores}
+\begin{tabular}{lP{2.9cm}lrP{6.1cm}}
+\toprule Clave & Multiplicador & Nivel & Valor & Razón \\ \midrule
+\filas{cocomo/multiplicadores.tex}
+\bottomrule
+\end{tabular}\end{minipage}
+\end{center}
+\tablenote{Elaboración propia. Los niveles son una valoración inicial del proyecto y deben confirmarse con el equipo; los valores corresponden a la tabla de multiplicadores del modelo.}
+
+\begin{center}\small\singlespacing\begin{minipage}{\linewidth}\centering
+\captionof{table}{Resultados del COCOMO intermedio}\label{tab:cocomointermedio}
+\begin{tabular}{lrrrrrr}
+\toprule Escenario & KLOC & \cab{2cm}{Esfuerzo (personas-mes)} & \cab{1.4cm}{Tiempo (meses)} & Personal & Horas & \cab{2.6cm}{Horas por semana e integrante} \\ \midrule
+\filas{cocomo/intermedio.tex}
+\bottomrule
+\end{tabular}\end{minipage}
+\end{center}
+\tablenote{Elaboración propia. Mismas conversiones que la Tabla~\ref{tab:cocomobasico}, con EAF $=$ \cocomoEAF.}
+
+Con los ajustes, el esfuerzo esperado sube a \cocomoEInt{} personas-mes (\cocomoHInt{} horas): \cocomoDInt{} meses con \cocomoPInt{} personas de tiempo completo, como se ve en la Tabla~\ref{tab:cocomointermedio}.
+
+\section{Comparación entre PERT y COCOMO}
+El PERT da \cocomoDiasPert{} días hábiles para todo el proyecto, unos \cocomoMesesPert{} meses, mientras que COCOMO da \cocomoDBas{} meses solo para el software. Los dos resultados no se contradicen, porque parten de supuestos distintos: COCOMO supone personal de tiempo completo en el número óptimo para el tamaño del producto, y el equipo son \cocomoIntegrantes{} estudiantes que trabajan a tiempo parcial y en paralelo.
+
+La comparación útil es la carga de trabajo. Con el modelo básico y el tamaño esperado, a cada integrante le tocan unas \cocomoHPerBas{} horas de programación, \cocomoHSemBas{} horas por semana durante todo el plazo del PERT. Con el modelo intermedio son \cocomoHPerInt{} horas, \cocomoHSemInt{} por semana, más de lo que un estudiante puede dedicar además de sus clases. Como el software se concentra en una parte de la red y no en las \cocomoSemPert{} semanas completas, la carga real en esas semanas es todavía mayor.
+
+De ahí se desprenden tres conclusiones:
+\begin{itemize}
+\item El plazo del PERT es alcanzable para el software solo si el tamaño se acerca al escenario optimista (\cocomoHSemBasOpt{} horas por semana e integrante en el modelo básico) o si el equipo reduce el alcance. El panel web (M) es el componente con más margen para simplificarse.
+\item En el escenario pesimista del modelo intermedio, la carga llega a \cocomoHSemIntPes{} horas por semana e integrante. Ese escenario no cabe en el plazo y obliga a ampliar las fechas o a dejar componentes fuera del piloto.
+\item Las duraciones del PERT para L, M, N, O, P y Q deben revisarse con estas horas: la hoja del equipo las estimó en días sin indicar cuántas personas trabajan en cada una.
+\end{itemize}
+
+COCOMO se calibró con proyectos profesionales, y aquí casi todo el tamaño es estimado, así que sus cifras indican un orden de magnitud y no una cantidad exacta. Cuando haya código de los componentes QR, conviene contar sus líneas, actualizar \texttt{cocomo-tamano.json} y repetir el cálculo.
 
 \clearpage
 \printbibliography[title={Referencias}]
