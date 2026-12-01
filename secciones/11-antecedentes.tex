@@ -5,96 +5,85 @@
 % El profesor pidió antecedentes recientes (de este año o del anterior). La
 % introducción no enlista los artículos y no hay conclusión general al final: cada
 % antecedente se describe directamente y cierra con su propia conclusión
-% respecto al proyecto. Los de 2023 y 2024 que se retiraron quedan comentados
+% respecto al proyecto, sin repetir el mismo molde en cada párrafo (revisado el
+% 2026-11-30 tras la auditoría de rasgos de IA). Los de 2023 y 2024 que se retiraron quedan comentados
 % al final de este archivo.
 \section{Antecedentes}
-Los antecedentes más recientes sobre el uso de códigos QR y de credenciales
-para el ingreso a espacios universitarios se publicaron en 2026. En el primer
-caso, \textcite{cano2026sistema} diseñaron y desarrollaron un sistema digital
-de toma de asistencia
-estudiantil basado en códigos QR para la educación superior, con el propósito
-de mejorar el control académico y reducir los errores de los métodos
-tradicionales. Siguieron un enfoque de desarrollo tecnológico aplicado:
-analizaron los requisitos, modelaron el sistema con UML, diseñaron su
-arquitectura e implementaron un prototipo funcional, y después aplicaron
-instrumentos a posibles usuarios para valorar la facilidad de uso, la
-confiabilidad y la utilidad percibidas. Reportan una gestión de asistencia
-eficiente y precisa, menos tiempo dedicado al registro, mayor transparencia de
-los registros y una aceptación favorable de los usuarios, por lo que
-concluyen que la solución es viable como apoyo a los procesos educativos
-mediados por tecnología. No obstante, el resumen del artículo no informa
-cifras de tiempo, precisión o satisfacción, de modo que sus resultados son
-cualitativos. En conclusión, este antecedente respalda que el código QR es
-viable y bien aceptado en la educación superior, pero se limita a la
-asistencia en el aula y no mide el tiempo de registro, que es uno de los
-indicadores del presente proyecto.
+Los estudios que sirven de antecedente a este proyecto se publicaron en 2026.
+\textcite{cano2026sistema} construyeron un sistema para pasar lista con
+códigos QR en una institución de educación superior; buscaban un control
+académico con menos errores que el registro tradicional. El trabajo siguió
+las etapas de un desarrollo tecnológico aplicado (requisitos, modelado con
+UML, arquitectura y prototipo) y terminó con instrumentos aplicados a
+posibles usuarios, quienes valoraron la facilidad de uso, la confiabilidad y
+la utilidad del sistema. Según los autores, el registro se volvió más rápido,
+preciso y transparente, y los usuarios lo aceptaron bien, aunque el resumen
+no da cifras de tiempo, precisión ni satisfacción. Para este proyecto, el
+estudio confirma que el QR tiene buena acogida entre universitarios; su
+alcance, en cambio, es el aula, y no mide cuánto tarda cada registro, uno de
+los indicadores que aquí se usan.
 
-En una línea parecida, \textcite{amoanu2026rotatingqr} especificaron y
-evaluaron un protocolo de asistencia para una plataforma web de registro de
-personal y de eventos, que combina códigos QR rotativos autenticados,
-comprobaciones de sesión y de horario, y una geocerca que se vuelve más
-estricta cuando aumenta la incertidumbre de la ubicación reportada. Lo
-evaluaron con pruebas controladas de la aplicación y con experimentos
-sintéticos de geocerca bajo tres modelos de error de ubicación, repetidos con
-30 semillas. Las comprobaciones del código rechazaron las credenciales
-inválidas que se probaron; en cambio, con una precisión reportada de 15 m, la
-regla de radio fijo produjo 4.15\,\% de aceptaciones falsas y 3.70\,\% de
-rechazos falsos, y al endurecerla las aceptaciones falsas bajaron a 0.00\,\%
-mientras los rechazos falsos subieron a 20.30\,\%. Además, un código vigente
-reenviado junto con coordenadas inventadas dentro de la geocerca fue aceptado.
-Los autores concluyen que existe un compromiso entre seguridad y facilidad de
-uso y que la ubicación reportada por el navegador tiene límites. Para el
-presente proyecto, este estudio muestra que renovar el código en intervalos
-cortos permite rechazar credenciales inválidas, aunque no impide por sí solo
-que un código vigente se reenvíe, y que su evaluación se hizo en condiciones
-controladas y no en un acceso con usuarios reales.
+El riesgo de que un código se comparta lo estudiaron
+\textcite{amoanu2026rotatingqr} en una plataforma web para registrar la
+asistencia de personal y de eventos. Su protocolo usa códigos QR rotativos
+autenticados, revisa la sesión y el horario, y aplica una geocerca que se
+endurece cuando la ubicación reportada es poco precisa. Lo probaron con
+pruebas controladas de la aplicación y con simulaciones de la geocerca bajo
+tres modelos de error de ubicación, cada una repetida con 30 semillas. Todas
+las credenciales inválidas que probaron fueron rechazadas. La geocerca fue
+otro asunto: con 15 m de precisión, la regla de radio fijo aceptó por error
+el 4.15\,\% de los intentos y rechazó por error el 3.70\,\%; la regla
+estricta llevó las aceptaciones falsas a 0.00\,\% a cambio de subir los
+rechazos falsos a 20.30\,\%. Un código vigente reenviado con coordenadas
+falsas dentro de la geocerca también pasó. De ahí que los autores hablen de
+un compromiso entre seguridad y comodidad, y de los límites de la ubicación
+que entrega el navegador. A este proyecto le deja una lección: renovar el
+código en intervalos cortos frena las credenciales inválidas, pero no basta
+contra el reenvío de un código vigente. Todo, eso sí, se midió en condiciones
+controladas, sin usuarios reales en un acceso.
 
-Por su parte, \textcite{henriana2026gate} diseñaron e implementaron una
-barrera automática para el acceso vehicular al campus de la Universidad Sultan
-Ageng Tirtayasa, en Indonesia, que valida un código QR y la placa del vehículo
-mediante reconocimiento óptico de caracteres. El sistema se controla con un
-microcontrolador ESP32 conectado a un servidor web y se desarrolló con el
-modelo en cascada. En las pruebas con 54 registros de vehículos, el 70\,\% de
-las validaciones del código y de la placa fue exitoso y el 30\,\% falló por
-iluminación insuficiente y por una posición inadecuada de la cámara. Los
-autores concluyen que el sistema mejora la seguridad y la organización del
-estacionamiento universitario. Este antecedente es el más cercano al lector
-del prototipo, porque controla un acceso físico con un ESP32 y un código QR;
-sin embargo, atiende vehículos y no peatones, y sus fallas por iluminación y
-por la cámara indican que la tasa de lecturas fallidas debe medirse en el
-propio acceso.
+El trabajo más parecido al lector del prototipo es el de
+\textcite{henriana2026gate}, quienes montaron una barrera automática para la
+entrada de vehículos a la Universidad Sultan Ageng Tirtayasa, en Indonesia.
+La barrera valida un código QR y lee la placa con reconocimiento óptico de
+caracteres; la controla un microcontrolador ESP32 conectado a un servidor
+web, y el desarrollo siguió el modelo en cascada. De 54 registros de
+vehículos, el 70\,\% se validó sin problema y el 30\,\% falló, ya fuera por
+poca luz o por la posición de la cámara. Aun así, los autores consideran que
+el sistema da más seguridad y orden al estacionamiento. La coincidencia con
+este proyecto está en el uso de un ESP32 y un código QR para abrir un acceso
+físico; la diferencia, en que se trata de vehículos y no de peatones. Las
+fallas por iluminación y por la cámara son un aviso: la tasa de lecturas
+fallidas tiene que medirse en el acceso donde se instale el lector.
 
-En México, \textcite{tinajero2026acceso} desarrollaron un sistema automatizado
-de control de acceso para registrar las entradas y salidas de los estudiantes
-de la Universidad Autónoma del Estado de Hidalgo, ante las limitaciones de la
-verificación manual: registros duplicados, errores humanos, tiempos de espera
-largos y poca trazabilidad. El sistema lee un código de barras con el número
-de cuenta del estudiante y lo valida contra la base de datos institucional;
-se construyó con Python, una base de datos MySQL en un servidor local y
-lectores conectados por puerto serial, de modo que no depende de internet.
-Durante su implementación procesó un flujo aproximado de 4,500 estudiantes
-diarios con tiempos de respuesta menores a un segundo. Los autores concluyen
-que una arquitectura de bajo costo puede igualar el desempeño de soluciones
-comerciales y plantean como integraciones futuras el código QR, las tarjetas
-RFID, los torniquetes y el reconocimiento facial. Así, el estudio demuestra
-que un lector de bajo costo puede atender el flujo de un plantel, pero usa un
-código de barras estático, que puede copiarse, y no compara la fila ni el
-tiempo de validación con los de la revisión manual.
+En México, la Universidad Autónoma del Estado de Hidalgo sustituyó la
+revisión manual de sus estudiantes, que dejaba registros duplicados, errores,
+filas largas y poco rastro de quién entraba, por el sistema automatizado que
+describen \textcite{tinajero2026acceso}. Cada estudiante presenta un código
+de barras con su número de cuenta y el sistema lo compara con la base de
+datos institucional. Está hecho en Python, con MySQL en un servidor local y
+lectores conectados por puerto serial, así que funciona sin internet. En su
+implementación atendió cerca de 4,500 estudiantes al día con respuestas de
+menos de un segundo. Para los autores, una arquitectura económica puede rendir
+como una comercial, y dejan para después el QR, las tarjetas RFID, los
+torniquetes y el reconocimiento facial. El caso muestra que un lector
+sencillo soporta el flujo de un plantel. Le faltan dos cosas que este
+proyecto sí aborda: el código de barras es fijo y puede copiarse, y no se
+comparó la fila ni el tiempo de validación con los de la revisión manual.
 
-La revisión sistemática más reciente es la de \textcite{alsawi2026qracs},
-quienes analizaron estudios publicados entre 2015 y 2023 sobre los sistemas de
-control de acceso con código QR, en particular su arquitectura, sus mecanismos
-de seguridad y sus modelos de amenazas. Señalan que las llaves, las tarjetas
-magnéticas y la biometría presentan pérdida, duplicación, costos altos de
-instalación y complejidad de mantenimiento, y que el QR surgió como una
-alternativa flexible y de bajo costo gracias a la difusión de los teléfonos
-inteligentes. Concluyen que estos sistemas pueden mejorar la eficiencia
-operativa y ofrecer beneficios prácticos de seguridad, sobre todo cuando se
-combinan con otras tecnologías, aunque persisten problemas de seguridad,
-robustez y limitaciones de despliegue. De esta revisión se desprende que el
-código QR es una base adecuada para el control de acceso, pero que su
-seguridad y su funcionamiento deben comprobarse en cada caso, como se propone
-hacer en el acceso peatonal del \tescha{}.
+Una visión de conjunto la ofrece la revisión sistemática de
+\textcite{alsawi2026qracs}, que reúne estudios de 2015 a 2023 sobre control
+de acceso con QR y examina su arquitectura, sus mecanismos de seguridad y los
+modelos de amenazas que consideran. Los autores parten de los problemas de
+las llaves, las tarjetas magnéticas y la biometría (pérdidas, duplicados,
+instalación cara y mantenimiento complicado) y explican que el QR ganó
+terreno con la difusión de los teléfonos inteligentes, por ser flexible y
+barato. Para ellos, estos sistemas sí mejoran la operación y la seguridad,
+sobre todo combinados con otras tecnologías, pero conservan puntos débiles de
+seguridad, robustez y despliegue. La revisión respalda el QR como base del
+control de acceso y, al mismo tiempo, deja claro que su seguridad y su
+funcionamiento hay que probarlos en cada lugar, que es lo que se hará en el
+acceso peatonal del \tescha{}.
 
 % ---------------------------------------------------------------------
 % Antecedentes retirados el 2026-11-12 por no ser de 2025 o 2026.

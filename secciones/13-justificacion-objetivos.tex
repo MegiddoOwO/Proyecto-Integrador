@@ -2,69 +2,59 @@
 % impacto, con introducción breve y cierre sobre la viabilidad.
 % Parte del contenido de secciones/10-justificacion-entregable.tex: si cambia
 % un impacto, revisar ambos archivos.
+% Redacción revisada el 2026-11-30 para quitar moldes repetidos (aperturas
+% paralelas, enumeraciones ordinales y cierres que se repetían).
 \section{Justificación}
-Un sistema de acceso con códigos QR dinámicos no solo cambia la forma en que
-se entra al plantel; también tiene efectos en las personas que lo usan, en la
-tecnología que se adopta, en los costos de operación y en el manejo de los
-datos personales. Por ello, a continuación se describe el impacto del
-proyecto en las dimensiones social, tecnológica, económica y ética.
+El acceso con códigos QR dinámicos cambia algo más que la manera de cruzar la
+entrada del plantel. Lo usan estudiantes y vigilantes, necesita un lector, un
+servidor y una base de datos, tiene un costo de operación y guarda quién
+entra y a qué hora. Su impacto, por eso, se revisa en cuatro frentes: social,
+tecnológico, económico y ético.
 
-En el ámbito social, la investigación puede beneficiar, en primer lugar, a
-los estudiantes, que pierden tiempo en las filas de entrada y se exponen a
-llegar tarde a su primera clase. Medir el tiempo de validación y la longitud
-de la fila antes y durante el piloto permitirá saber si un cambio en el
-mecanismo de acceso alivia esa situación o si la espera se debe a otras
-causas. También puede beneficiar al personal de vigilancia, que revisa
-cientos de credenciales en pocos minutos y cuya revisión depende solo de su
-atención en los momentos de mayor afluencia. Por último, el Departamento de
-Control Escolar y los directivos contarían con datos de ingreso por franja
-horaria que hoy no existen, útiles para planear la apertura de accesos y el
-personal necesario en cada horario. Como información complementaria, el
-registro de intentos rechazados aportaría una primera medida de la
-presentación de credenciales ajenas o vencidas, una preocupación de
-seguridad cuya magnitud tampoco se conoce.
+Quienes más resienten el sistema actual son los estudiantes: hacen fila en la
+entrada y pueden llegar tarde a su primera clase. Si se mide el tiempo de
+validación y la longitud de la fila antes del piloto y durante él, se sabrá
+si cambiar el mecanismo de acceso reduce la espera o si esta tiene otra
+causa. El personal de vigilancia también está implicado, ya que revisa
+cientos de credenciales en pocos minutos y, en las horas de mayor afluencia,
+todo depende de su atención. Control Escolar y los directivos, a su vez,
+tendrían un dato que hoy no existe: el número de ingresos por franja horaria,
+útil para decidir qué accesos abrir y cuánto personal asignar en cada
+horario. Los intentos rechazados darían, de paso, una primera medida de
+cuántas veces se presentan credenciales ajenas o vencidas, un problema de
+seguridad del que tampoco hay cifras.
 
-En cuanto al impacto tecnológico, el proyecto integra componentes de
-hardware y software en un mismo sistema: un microcontrolador con cámara que
-captura y decodifica el código, un controlador que libera el torniquete, un
-servidor que valida el código y una base de datos con un panel web para
-consultar los registros. La evidencia disponible sobre el ESP32-CAM aborda la
-transmisión de video y no la decodificación de códigos QR
-\parencite{nowroz2025esp32cam}, por lo que las pruebas del prototipo bajo
-distintas condiciones de iluminación, brillo de pantalla y distancia
-permitirán conocer su tiempo de lectura y su tasa de lecturas fallidas.
-Estos resultados, junto con la documentación del diseño, podrán servir como
-precedente para otros proyectos del \tescha{} que busquen automatizar
-procesos con componentes de bajo costo.
+En lo tecnológico, el prototipo reúne piezas de hardware y de software: un
+microcontrolador con cámara que captura y decodifica el código, un
+controlador que libera el torniquete, un servidor que valida el código y una
+base de datos con un panel web para consultar los registros. Sobre el
+ESP32-CAM hay evidencia de transmisión de video, pero no de lectura de
+códigos QR \parencite{nowroz2025esp32cam}; las pruebas con distintas
+condiciones de luz, brillo de pantalla y distancia dirán cuánto tarda en leer
+y cuántas lecturas fallan. Esos datos y la documentación del diseño quedarán
+como referencia para otros proyectos del \tescha{} que quieran automatizar
+procesos con componentes económicos.
 
-Desde el punto de vista económico, el sistema se apoya en el dispositivo móvil que ya
-posee el estudiante, por lo que no es necesario emitir tarjetas ni
-credenciales adicionales, y el lector se construye con componentes de bajo
-costo. Frente a otras tecnologías de validación, como NFC o el
-reconocimiento facial, el código QR requiere menos infraestructura. Sin
-embargo, cualquier ahorro en tiempo de trabajo del personal o en costos de
-operación tendría que comprobarse en evaluaciones posteriores; esta
-investigación solo aportará la información del piloto para valorarlo.
+El gasto se mantiene bajo porque el estudiante ya tiene el teléfono con el
+que mostrará su código: no hay que imprimir tarjetas ni credenciales nuevas,
+y el lector se arma con componentes accesibles. El QR pide, además, menos
+infraestructura que otras formas de validación, como NFC o el reconocimiento
+facial. Si el sistema ahorra horas de trabajo del personal o gastos de
+operación es algo que tendrán que comprobar evaluaciones posteriores; esta
+investigación aporta los datos del piloto para hacerlo.
 
-Respecto al impacto ético, el sistema trata datos personales de los
-estudiantes, como su identidad y la hora de ingreso. Por ello, antes del
-piloto se identificarán los requisitos de la legislación estatal
-\parencite{edomex2017datos} y general \parencite{lgpdppso2025}, y se
-definirán con Control Escolar el aviso de privacidad y el resguardo de los
-registros. A diferencia del reconocimiento facial, el código QR no trata
-datos biométricos, y quien no pueda mostrar su código seguirá el
-procedimiento manual actual.
+El sistema maneja datos personales de los estudiantes, como su identidad y la
+hora en que entran. Antes del piloto se revisarán los requisitos de la
+legislación estatal \parencite{edomex2017datos} y de la general
+\parencite{lgpdppso2025}, y con Control Escolar se acordarán el aviso de
+privacidad y el resguardo de los registros. El código QR no requiere datos
+biométricos, a diferencia del reconocimiento facial, y quien no pueda mostrar
+su código entrará con la revisión manual de siempre.
 
-Además de estos impactos, el proyecto es viable de realizar. El prototipo se
-construye con componentes de bajo costo y aprovecha el dispositivo móvil que los
-estudiantes ya utilizan, de modo que no exige emitir nuevas credenciales ni
-instalar una infraestructura compleja. A ello se suma que el piloto se
-llevará a cabo en el propio acceso del \tescha{}, donde podrán medirse el
-tiempo de espera y la longitud de las filas en las condiciones reales de
-ingreso.
-
-En conjunto, los resultados podrán aportar evidencia del propio plantel para
-valorar si un sistema de acceso con códigos QR dinámicos ayuda a aliviar
-las esperas del sistema actual y si conviene ampliar el piloto a otros
-accesos. No obstante, esa posible ampliación y sus beneficios económicos
-tendrían que confirmarse mediante evaluaciones posteriores.
+El proyecto es viable con lo que ya existe. El piloto se hace en el propio
+acceso del \tescha{}, en las condiciones reales de ingreso, y ahí mismo se
+miden la espera y la longitud de la fila, sin emitir credenciales nuevas ni
+montar una instalación compleja. Con esos datos, el plantel tendrá evidencia
+propia para juzgar si el QR dinámico reduce la espera y si vale la pena
+llevar el piloto a otros accesos; los beneficios económicos de esa
+ampliación tendrían que confirmarse después.

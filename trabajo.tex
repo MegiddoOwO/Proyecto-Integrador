@@ -6,7 +6,19 @@
 \documentclass[stu,11pt,floatsintext,biblatex]{apa7}
 
 % Fuente sans serif a 11 pt (APA permite sans serif de 11 pt, como Arial)
+% El protocolo usa Liberation Sans (mismas medidas que Arial, que pide la lista
+% de cotejo); se compila con LuaLaTeX: latexmk -lualatex protocolo.tex
+\ifdefined\soloprotocolo
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\setsansfont{Liberation Sans}
+% Letras, números y signos de las fórmulas también en Liberation Sans.
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\setmathfont{Liberation Sans}[range={up,it,"0028-"0029,"002B-"003E,"005B-"005D,"00B7,"00D7,"2212,"2264-"2265}]
+\else
 \usepackage{tgheros}
+\fi
 \renewcommand{\familydefault}{\sfdefault}
 
 \usepackage[spanish,es-tabla]{babel} % es-tabla: "Tabla" en vez de "Cuadro"
@@ -82,6 +94,10 @@
   \renewcommand{\acksname}{Nota del autor}%
   \renewcommand{\notelabel}{Nota}%
 }
+% La lista de cotejo del protocolo llama «Fuentes Consultadas» a las referencias.
+\ifdefined\soloprotocolo
+\DefineBibliographyStrings{spanish}{references={Fuentes Consultadas}}
+\fi
 
 % ----------------------------- Datos ---------------------------------
 \ifdefined\soloavances
@@ -142,7 +158,7 @@
 \duedate{17 de noviembre de 2026}
 \else
 \ifdefined\soloprotocolo
-\duedate{17 de noviembre de 2026}
+\duedate{30 de noviembre de 2026}
 \else
 \ifdefined\solocronograma
 \duedate{19 de noviembre de 2026}
@@ -177,6 +193,8 @@
 
 \begin{document}
 \maketitle
+% \justifying deja la sangría en cero; APA y la lista de cotejo piden 1.27 cm.
+\setlength{\JustifyingParindent}{1.27cm}
 \justifying
 
 \ifdefined\solomarcoteorico
@@ -193,12 +211,16 @@
 	\input{secciones/17-cronograma-presupuesto}
 \else
 \ifdefined\soloprotocolo
-	\input{secciones/03-problema}
-
-	\input{secciones/06-objetivos}
+	% Orden de la lista de cotejo del protocolo (Dra. Morales Rosales):
+	% antecedentes, planteamiento, objetivos, justificación, marco teórico,
+	% hipótesis, bosquejo del método, cronograma, presupuesto y fuentes.
+	\input{secciones/11-antecedentes}
 
 	\clearpage
-	\input{secciones/11-antecedentes}
+	\input{secciones/03-problema}
+
+	\clearpage
+	\input{secciones/06-objetivos}
 
 	\clearpage
 	\input{secciones/13-justificacion-objetivos}
