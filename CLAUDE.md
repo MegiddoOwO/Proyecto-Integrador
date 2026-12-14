@@ -4,6 +4,7 @@ Trabajo de investigación escolar escrito en LaTeX con formato APA 7, hecho en e
 
 ## Archivos
 
+- `README.md`: entrada al repositorio: entregables y cómo compilarlos, estado del sistema (resumen del repositorio `escanea-y-entra`), diferencias entre el protocolo y el sistema, y pendientes. Actualizarlo al terminar un entregable o cuando cambie el estado del sistema.
 - `trabajo.tex`: preámbulo, datos de portada y el orden de las secciones (`\input`). Usa la clase `apa7` en modo estudiante (`stu`) con `biblatex`. El texto **no** va aquí.
 - `secciones/`: un archivo por sección del cuerpo (`00-introduccion.tex`, `01-tema.tex`, …). Para agregar una sección, crea el archivo y agrega su `\input` en `trabajo.tex`.
 - `secciones/08-justificacion.tex`: reúne la importancia del proyecto y la viabilidad, cargada desde `secciones/07-viabilidad.tex`. No se carga en `problema-objetivos.tex`, que usa `10-justificacion-entregable.tex`.
