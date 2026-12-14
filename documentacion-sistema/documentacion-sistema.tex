@@ -8,7 +8,7 @@
 \usepackage[spanish,es-tabla,es-noindentfirst]{babel}
 \usepackage{tgheros}
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage{microtype,graphicx,booktabs,array,longtable,ragged2e,setspace}
+\usepackage{microtype,graphicx,booktabs,array,longtable,ragged2e,setspace,float}
 \usepackage{csquotes,caption,enumitem,etoolbox}
 \usepackage[backend=biber,style=apa]{biblatex}
 \addbibresource{../citas.bib}
@@ -38,6 +38,12 @@
 \newcommand{\figurenote}[1]{\tablenote{#1}}
 \newif\ifplantel
 \newcommand{\tescha}{\ifplantel TESCHA\else Tecnológico de Estudios Superiores de Chalco (TESCHA)\global\planteltrue\fi}
+% Captura de celular con su rótulo debajo.
+\newcommand{\pantalla}[2]{\begin{minipage}[t]{0.235\linewidth}\centering
+  \includegraphics[width=\linewidth]{capturas/#1.jpg}\par\smallskip{\footnotesize #2}\end{minipage}}
+% Captura de escritorio a media columna con su rótulo debajo.
+\newcommand{\captura}[2]{\begin{minipage}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth]{capturas/#1.jpg}\par\smallskip{\footnotesize #2}\end{minipage}}
 % Identificadores del código en monoespaciado, partibles en cualquier guion bajo.
 \newcommand{\cod}[1]{\texttt{#1}}
 \setstretch{1.15}
@@ -85,9 +91,9 @@ Chalco, Estado de México\\
 \section{Propósito y alcance}
 
 Este documento describe el sistema Escanea y Entra tal como está construido
-al 14 de diciembre de 2026: su arquitectura, las decisiones de diseño, los
+al 14 de diciembre de 2026: cómo se llegó a él, su interfaz, su arquitectura, las decisiones de diseño, los
 códigos que valida, el modelo de datos, la seguridad, el despliegue, las
-pruebas realizadas y lo que falta. Complementa al protocolo de investigación,
+pruebas realizadas, lo que falta y la migración poscuántica que sigue. Complementa al protocolo de investigación,
 que plantea el problema y el método, y al plan integral, que organiza las
 actividades. El código fuente, las especificaciones y las pruebas están en el
 repositorio \cod{escanea-y-entra}; aquí se resumen sin repetir el detalle.
@@ -97,6 +103,217 @@ celular del estudiante muestra un código QR dinámico; un lector en la entrada
 lo valida, la decisión se muestra en pantalla y cada intento queda registrado
 para consultarlo en un panel web. El piloto se plantea en un solo acceso y en
 el turno vespertino.
+
+% ---------------------------------------------------------------------
+\section{Cómo se llegó al sistema actual}
+
+El sistema no se diseñó de una sola vez. Empezó como una pregunta de
+investigación sobre la fila del acceso peatonal y fue tomando forma en
+cuatro etapas, que resume la Tabla~\ref{tab:recorrido}.
+
+\textbf{Investigación (septiembre a octubre de 2026).} El protocolo partió de
+la observación del acceso: en el turno vespertino la revisión manual de la
+credencial forma filas en la hora de mayor afluencia, y la revisión depende de
+que el guardia reconozca la credencial. La pregunta se acotó al tiempo de
+validación y a la longitud de la fila en un acceso piloto. Los antecedentes de
+2026 sobre control de acceso con QR dinámico
+\parencite{amoanu2026rotatingqr,tinajero2026acceso,alsawi2026qracs} y la
+literatura de códigos de un solo uso
+\parencite{mraihi2011totp,subpratatsavee2015hmac} llevaron a elegir un QR que
+cambia cada pocos segundos y está firmado, para que una captura de pantalla
+o una fotocopia dejen de servir.
+
+\textbf{Prueba de banco del reconocimiento facial (13 de octubre de 2026).}
+Antes de escribir el sistema se probó un prototipo de reconocimiento facial con
+la cámara de una laptop: 43 decisiones correctas de 45 intentos. El resultado
+mostró que el rostro podía resolver lo que el QR no resuelve, el préstamo del
+celular, pero también que una sola cámara no distingue bien una foto de una
+cara real. Por eso el facial quedó como segundo factor y no como sustituto.
+
+\textbf{Planeación (noviembre de 2026).} El plan integral (corte del 13 de
+noviembre) ordenó 23 actividades y el método PERT con COCOMO (27 de noviembre)
+estimó su duración. La actividad K, «elegir la tecnología del servidor», se
+resolvió el 26 de noviembre con la primera decisión de arquitectura: Python,
+FastAPI y PostgreSQL, para compartir lenguaje con el experimento facial.
+
+\textbf{Desarrollo y pruebas (26 de noviembre al 10 de diciembre de 2026).} En
+quince días el repositorio del sistema acumuló 250 cambios registrados
+(Figura~\ref{fig:commits}). Cada funcionalidad empezó como una propuesta con
+especificaciones y escenarios, y se implementó con su prueba automática. El
+cambio más importante de rumbo llegó el 6 de diciembre: el plantel tiene
+internet limitado o nulo en algunos puntos, así que la entrada no podía
+depender de la red. De ahí salieron el código firmado en el teléfono, el
+celular del guardia como lector principal y la revisión de las lecturas hechas
+sin red. Después vinieron el panel, el pase de lista, la credencial impresa,
+el rediseño visual (7 de diciembre), el facial integrado y calibrado (9 y 10 de
+diciembre) y el experimento de vida por profundidad.
+
+\begin{longtable}{@{}P{2.6cm}P{12.6cm}@{}}
+\caption{Hitos del proyecto}\label{tab:recorrido}\\
+\toprule
+Fecha & Hito \\
+\midrule
+\endfirsthead
+\caption[]{Hitos del proyecto (continuación)}\\
+\toprule
+Fecha & Hito \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+6 oct. 2026 & Primer avance del protocolo en el repositorio de investigación y pregunta reformulada. \\
+13 oct. 2026 & Prueba de banco del reconocimiento facial: 43 de 45 decisiones correctas. \\
+27 oct. 2026 & Marco teórico. \\
+12--17 nov. 2026 & Hipótesis y bosquejo del método con los Apéndices A a G. \\
+13 nov. 2026 & Plan integral, versión 1.4: 23 actividades y dos rutas críticas. \\
+26 nov. 2026 & Primer cambio del sistema: núcleo del QR dinámico, validación y registro de intentos; decisiones 0001 a 0004. \\
+27 nov. 2026 & PERT, ruta crítica y COCOMO. \\
+6 dic. 2026 & Página del estudiante, lector kiosco, seguridad, validación sin conexión (decisión 0005), panel web y primeras pruebas con personas (CP-03, CP-13 y CP-15 preliminares). \\
+7 dic. 2026 & Pase de lista, credencial impresa, documentos legales del facial y rediseño visual. \\
+8 dic. 2026 & Prueba 13 (clase sin red) y prueba 14 (credencial impresa). \\
+9--10 dic. 2026 & Calibración del facial con tres voluntarios, prueba en el sistema completo y experimento de vida por profundidad con dos celulares. \\
+14 dic. 2026 & Protocolo revisado contra la lista de cotejo, esta documentación y la propuesta de migración poscuántica. \\
+\end{longtable}
+\tablenote{Elaboración propia a partir del historial de los dos repositorios del proyecto.}
+
+\begin{figure}[H]
+\caption{Cambios registrados por día en el repositorio del sistema}\label{fig:commits}
+{\centering
+\begin{tikzpicture}[x=1.9cm,y=0.032cm]
+  \draw[linea] (0.4,0) -- (7.6,0);
+  \foreach \i/\n/\f in {1/15/26 nov.,2/100/6 dic.,3/55/7 dic.,4/32/8 dic.,5/4/9 dic.,6/42/10 dic.,7/2/14 dic.} {
+    \fill[linea!70] (\i-0.3,0) rectangle (\i+0.3,\n);
+    \node[above,font=\small] at (\i,\n) {\n};
+    \node[below,font=\small] at (\i,0) {\f};
+  }
+\end{tikzpicture}\par}
+\figurenote{Solo se muestran los días con cambios. Elaboración propia a partir
+del historial de \cod{escanea-y-entra}.}
+\end{figure}
+
+Las pruebas con personas cambiaron el sistema tanto como las especificaciones.
+La matriz preliminar de luz y distancia mostró que con el brillo al máximo el
+lector no leía a 25~cm, y la página dejó de sugerir subir el brillo. En la
+prueba de la credencial impresa, cerrar el diálogo con el gesto de «atrás»
+registraba una entrada que en pantalla parecía rechazo; solo se descubrió
+revisando la base de datos. En la clase sin red, dos ventanas abiertas del pase
+de lista se borraban marcas entre sí. En la prueba del facial, una captura
+vertical de 1,280 píxeles impedía encontrar la cara, y el servidor pasó a
+reducir las imágenes a 640. Cada hallazgo quedó corregido y anotado en la
+matriz de trazabilidad.
+
+% ---------------------------------------------------------------------
+\section{Recorrido por la interfaz}
+
+Las capturas de esta sección se tomaron el 14 de diciembre de 2026 con el
+sistema funcionando en una laptop, contra una base de demostración con 300
+estudiantes y una semana de lecturas generadas por el script de datos de
+prueba. \textbf{Todos los nombres y matrículas son ficticios.} El QR de la
+credencial impresa está difuminado porque es un código que no caduca.
+
+\subsection{Estudiante}
+El estudiante activa su cuenta con el código que le da Control Escolar, acepta
+el aviso de privacidad y desde ese momento ve su QR, que se renueva cada 15
+segundos con una barra ondulada como cuenta regresiva
+(Figura~\ref{fig:estudiante}). En «Mis teléfonos» ve los celulares donde su
+código funciona y puede quitar uno perdido.
+
+\begin{figure}[H]
+\caption{Pantallas del estudiante en el celular}\label{fig:estudiante}
+\centering
+\pantalla{est-01-activar}{Activar la cuenta}\hfill
+\pantalla{est-03-aviso}{Aviso de privacidad}\hfill
+\pantalla{est-04-codigo}{Código QR}\hfill
+\pantalla{est-05-telefonos}{Mis teléfonos}
+\figurenote{El aviso lleva la marca de borrador hasta revisarlo con Control
+Escolar. Capturas en un celular emulado de 390 × 844 puntos.}
+\end{figure}
+
+\subsection{Celular del guardia y kiosco}
+El lector se empareja una sola vez con su token. El kiosco pasa directo a la
+cámara; el celular del guardia pide además un PIN, que protege el padrón
+guardado, y muestra cuántos estudiantes tiene descargados
+(Figura~\ref{fig:lector}). Si un estudiante no puede mostrar su código, el
+guardia lo registra por matrícula: el celular busca el nombre en su padrón,
+muestra «Pasa» a pantalla completa y, si alguien intenta entrar dos veces,
+avisa que ya se registró (Figura~\ref{fig:manual}).
+
+\begin{figure}[H]
+\caption{Emparejamiento y lectura}\label{fig:lector}
+\centering
+\pantalla{lec-01-emparejar}{Emparejar}\hfill
+\pantalla{lec-02-kiosco}{Kiosco listo}\hfill
+\pantalla{lec-03-guardia-pin}{PIN del guardia}\hfill
+\pantalla{lec-04-guardia}{Guardia con padrón}
+\figurenote{La cámara aparece en negro porque las capturas se tomaron con una
+cámara simulada.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Registro manual en el celular del guardia}\label{fig:manual}
+\centering
+\pantalla{lec-05-manual}{Busca la matrícula}\hspace{1.2cm}
+\pantalla{lec-06-resultado}{Entrada registrada}\hspace{1.2cm}
+\pantalla{lec-07-repetido}{Segundo intento}
+\figurenote{El mismo resultado aparece al leer un QR válido. El segundo intento
+se bloquea en el celular durante dos minutos.}
+\end{figure}
+
+\subsection{Panel del personal}
+El panel abre en los ingresos del día, con un total grande y la gráfica por
+hora (Figura~\ref{fig:ingresos}). Los demás reportes siguen la misma forma: un
+resumen arriba, filtros por fecha y hora, y el detalle con descarga en CSV.
+«Por franja» agrupa en bloques de 15 minutos y señala la franja con más
+ingresos; «Rechazos» dice cuál fue el motivo más común; «Revisión sin red»
+reúne las lecturas en que el celular y el servidor no coincidieron
+(Figura~\ref{fig:reportes}).
+
+\begin{figure}[H]
+\caption{Ingresos del día}\label{fig:ingresos}
+\centering
+\includegraphics[width=\linewidth]{capturas/pan-03-ingresos.jpg}
+\figurenote{Datos de demostración: 262 ingresos, con el pico de 7:00 a 8:00.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Reportes del panel}\label{fig:reportes}
+\centering
+\captura{pan-04-franjas}{Ingresos por franja de 15 minutos}\hfill
+\captura{pan-05-rechazos}{Rechazos y motivo más común}\\[0.6em]
+\captura{pan-06-sin-ingresos}{Estudiantes activos sin ingresos}\hfill
+\captura{pan-07-revision}{Revisión de lecturas sin conexión}
+\figurenote{Cada reporte se descarga en CSV con los mismos filtros.}
+\end{figure}
+
+Control Escolar administra el padrón desde «Estudiantes»: alta individual,
+importación por CSV y la ficha de cada estudiante, donde ve su estado, sus
+teléfonos y las acciones de activación, credencial impresa, renovación del
+secreto y baja (Figura~\ref{fig:escuela}). En «Lectores» se dan de alta y de
+baja los dispositivos y se ve el desfase de reloj de cada celular de guardia;
+en «Cursos» se cargan los tres CSV del pase de lista.
+
+\begin{figure}[H]
+\caption{Administración del padrón, los lectores y los cursos}\label{fig:escuela}
+\centering
+\captura{pan-08-estudiantes}{Estudiantes}\hfill
+\captura{pan-09-ficha}{Ficha del estudiante}\\[0.6em]
+\captura{pan-10-lectores}{Lectores}\hfill
+\captura{pan-12-cursos}{Cursos del pase de lista}
+\figurenote{El responsable de cada celular de guardia es un nombre ficticio de
+los datos de demostración.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Credencial impresa de respaldo}\label{fig:credencial}
+\centering
+\includegraphics[width=0.55\linewidth]{capturas/pan-13-credencial.jpg}
+\figurenote{Se imprime al 100~\% y se recorta por la línea punteada. El QR está
+difuminado a propósito.}
+\end{figure}
+
+La credencial impresa (Figura~\ref{fig:credencial}) es el respaldo para quien
+no trae celular: lleva nombre, matrícula y un QR estático que solo acepta el
+celular del guardia, después de confirmar que es la persona.
 
 % ---------------------------------------------------------------------
 \section{Arquitectura}
@@ -109,7 +326,7 @@ cifrada del padrón para decidir sin red y envía sus lecturas cuando la
 recupera. El panel web es la consulta del personal de vigilancia, de Control
 Escolar y de los profesores.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \caption{Componentes del sistema y su comunicación}\label{fig:arquitectura}
 {\centering
 \begin{tikzpicture}[
@@ -155,7 +372,7 @@ un intento enviado después, sin red, nunca abre.
 Las decisiones de arquitectura se registran como documentos breves con su
 contexto, alternativas y consecuencias (Tabla~\ref{tab:decisiones}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Decisiones de arquitectura registradas}\label{tab:decisiones}
 \small\setstretch{1}
 \begin{tabular}{@{}p{1cm}P{4.2cm}P{10.2cm}@{}}
@@ -237,7 +454,7 @@ con la indicación del guardia.
 El sistema reconoce tres formatos de código (Tabla~\ref{tab:codigos}). Todos
 caben en un QR pequeño para leerse rápido \parencite{densowave2025qr,isoiec180042015}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Formatos de código que valida el sistema}\label{tab:codigos}
 \small\setstretch{1}
 \begin{tabular}{@{}P{1.4cm}P{4.5cm}P{3.2cm}P{6.1cm}@{}}
@@ -259,7 +476,7 @@ estudiante activo, teléfono no dado de baja y código no reutilizado. En
 mismo índice único de la base detecta un código repetido. Cada rechazo tiene un
 motivo y un mensaje fijo para la pantalla (Tabla~\ref{tab:motivos}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Motivos de rechazo y mensaje que ve la persona}\label{tab:motivos}
 \small\setstretch{1}
 \begin{tabular}{@{}P{5cm}P{10.4cm}@{}}
@@ -310,7 +527,7 @@ motivo, si la orden de abrir se dio, si llegó diferida, la decisión local del
 celular, el origen (QR, manual o credencial), las marcas de anomalía y de hora
 por revisar y la similitud facial cuando aplica.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Tablas de la base de datos}\label{tab:modelo}
 \small\setstretch{1}
 \begin{tabular}{@{}P{5.2cm}P{10.2cm}@{}}
@@ -353,7 +570,7 @@ licencia es permisiva; los modelos de InsightFace tienen más margen, pero su
 licencia es solo para investigación no comercial. La prueba de vida quedó con
 MiniFASNet en 0.9.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Calibración de los motores faciales (9 de diciembre de 2026)}\label{tab:facial}
 \small\setstretch{1}
 \begin{tabular}{@{}P{2.6cm}rrrr@{}}
@@ -481,9 +698,68 @@ Vida por profundidad & Experimento & Más voluntarios, fotos en pantalla y curva
 Servidor en la Raspberry Pi & Pospuesto & Instalar y probar arranque, túnel, VPN, hora sin internet y tráfico cifrado. \\
 Torniquete & Pospuesto & Construir el ESP32 con relé y las órdenes firmadas. \\
 Lector ESP32-CAM & Propuesto & --- \\
-Diseño de interfaces & Propuesto & Prueba de usabilidad con cinco estudiantes y un guardia. \\
+Diseño de interfaces & Implementado & Prueba de usabilidad con cinco estudiantes y un guardia. \\
+Migración poscuántica & Propuesta & Primer cambio de la siguiente ronda: puerta de lectura del QR y \cod{EYE4}. \\
 \end{longtable}
 \tablenote{Elaboración propia a partir del \cod{README.md} del repositorio del sistema.}
+
+% ---------------------------------------------------------------------
+\section{Trabajo futuro: migración poscuántica}
+
+\textbf{Es el primer cambio de la siguiente ronda de desarrollo}, por decisión
+del 14 de diciembre de 2026; ningún otro cambio nuevo empieza antes. Quedó
+propuesto como el cambio \cod{migracion-poscuantica} del repositorio del
+sistema, con su propuesta, tres especificaciones, el diseño y 23 tareas.
+
+Una computadora cuántica suficientemente grande rompería la criptografía de
+llave pública que hoy se usa en todo internet. Para este sistema hay dos
+riesgos. El primero es el código \cod{EYE2}: su firma ECDSA P-256 se verifica
+con una llave pública que está en el servidor y en cada celular de guardia, y
+con el algoritmo de Shor se podría obtener la llave privada y fabricar códigos
+de cualquier estudiante. El segundo es TLS: el tráfico cifrado de hoy podría
+guardarse y descifrarse después. En cambio, lo simétrico (HMAC-SHA256 de
+\cod{EYE1} y \cod{EYE3}, AES-GCM del padrón y Argon2id de las contraseñas)
+sigue siendo seguro con llaves de 256 bits, así que no se cambia
+(Tabla~\ref{tab:inventario}).
+
+\begin{table}[H]
+\caption{Inventario criptográfico y decisión para cada uso}\label{tab:inventario}
+\small\setstretch{1}
+\begin{tabular}{@{}P{4cm}P{4.4cm}P{2.6cm}P{4.4cm}@{}}
+\toprule
+Uso & Algoritmo actual & Decisión & Reemplazo \\
+\midrule
+\cod{EYE1}, \cod{EYE3}, cookies & HMAC-SHA256, llave de 256 bits & Se conserva & --- \\
+Contraseñas & Argon2id & Se conserva & --- \\
+Padrón y cola del guardia & AES-GCM & Se conserva & Comprobar llave de 256 bits \\
+\cod{EYE2} (teléfono) & ECDSA P-256 & Se migra & \cod{EYE4} con ML-DSA-44 (FIPS 204) \\
+TLS (intercambio de llaves) & X25519 o ECDHE & Se migra & X25519MLKEM768 (FIPS 203) \\
+Certificado TLS & ECDSA o RSA & Riesgo aceptado & Cuando los navegadores lo admitan \\
+VPN de administración & WireGuard (X25519) & Riesgo aceptado & Cuando Headscale lo admita \\
+\bottomrule
+\end{tabular}
+\tablenote{Elaboración propia a partir de \cod{openspec/changes/migracion-poscuantica/design.md}.}
+\end{table}
+
+El reto principal es el tamaño. Una firma ML-DSA-44 mide 2,420 bytes, frente a
+64 de ECDSA, así que el QR pasa de la versión 6 (41 × 41 módulos) a la 37
+(165 × 165), medido con la misma biblioteca que usa el servidor. Por eso la
+primera tarea del cambio es una puerta de decisión: medir si el lector lee ese
+QR a 10--15~cm en las condiciones de CP-03, con una meta de 9 de cada 10
+lecturas en 2 segundos o menos. Si no la alcanza, el diseño ya registra dos
+alternativas: FN-DSA-512 (Falcon), con firmas de unos 666 bytes, o mostrar el
+código como una secuencia de tres QR más pequeños que el lector junta.
+
+La migración se hará sin cortes. Cada teléfono guardará su algoritmo; al abrir
+la página con red, creará su llave ML-DSA sin que el estudiante haga nada, y
+durante una ventana configurable el sistema aceptará \cod{EYE2} y \cod{EYE4}.
+El panel mostrará cuántos estudiantes faltan por migrar; al cerrar la ventana,
+\cod{EYE2} deja de aceptarse. Como el navegador todavía no ofrece ML-DSA en su
+API criptográfica, la firma se hará con una biblioteca servida por el propio
+sistema y verificada con los vectores de prueba de NIST, y la llave privada se
+guardará cifrada con una llave del navegador que no se puede exportar. El
+servidor ya cuenta con ML-DSA y ML-KEM en la biblioteca \cod{cryptography}
+que usa hoy.
 
 % ---------------------------------------------------------------------
 \section{Relación con el protocolo}
