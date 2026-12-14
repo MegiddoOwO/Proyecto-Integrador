@@ -6,16 +6,20 @@
 \documentclass[stu,11pt,floatsintext,biblatex]{apa7}
 
 % Fuente sans serif a 11 pt (APA permite sans serif de 11 pt, como Arial)
-% El protocolo usa Liberation Sans (mismas medidas que Arial, que pide la lista
-% de cotejo); se compila con LuaLaTeX: latexmk -lualatex protocolo.tex
+% La lista de cotejo admite Arial 11. El protocolo se compila con LuaLaTeX.
 \ifdefined\soloprotocolo
+\makeatletter
+\renewcommand{\@xipt}{11bp}
+\makeatother
+\normalsize
 \usepackage{fontspec}
-\setmainfont{Liberation Sans}
-\setsansfont{Liberation Sans}
-% Letras, números y signos de las fórmulas también en Liberation Sans.
+\setmainfont{Arial}
+\setsansfont{Arial}
+% Usa Arial también para los caracteres disponibles en las fórmulas.
 \usepackage{unicode-math}
 \setmathfont{Latin Modern Math}
-\setmathfont{Liberation Sans}[range={up,it,"0028-"0029,"002B-"003E,"005B-"005D,"00B7,"00D7,"2212,"2264-"2265}]
+\setmathfont{Arial}[range={up,it,"0028-"0029,"002B-"003E,"005B-"005D,"00B7,"00D7,"2212,"2264-"2265}]
+\usepackage{longtable}
 \else
 \usepackage{tgheros}
 \fi
@@ -34,6 +38,49 @@
 \usepackage{array}
 % Columna de tabla con texto en bandera (para celdas largas).
 \newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+% Las tablas largas del protocolo conservan el interlineado del cuerpo y
+% repiten su encabezado al continuar en otra página.
+\ifdefined\soloprotocolo
+  \setlength{\LTleft}{0pt}
+  \setlength{\LTright}{\fill}
+  \setlength{\LTcapwidth}{\textwidth}
+  \captionsetup[longtable]{labelsep=newline,labelfont=bf,textfont=it,
+    justification=raggedright,singlelinecheck=false}
+  \newenvironment{tablacotejo}[7]{%
+    \def\notatablacotejo{\tablenote{#7}}%
+    \setlength{\tabcolsep}{#2}%
+    \begin{longtable}{#5}
+      \caption{#3}\label{#4}\\
+      \toprule
+      #6\\
+      \midrule
+      \endfirsthead
+      \caption[]{#3 (continuación)}\\
+      \toprule
+      #6\\
+      \midrule
+      \endhead
+      \midrule
+      \endfoot
+      \bottomrule
+      \endlastfoot
+  }{\end{longtable}\begin{samepage}\notatablacotejo\end{samepage}}
+  \newcommand{\letraformato}{\normalsize}
+\else
+  \newenvironment{tablacotejo}[7]{%
+    \def\notatablacotejo{\tablenote{#7}}%
+    \begin{table}[#1]
+      \caption{#3}\label{#4}
+      \small\linespread{1}\selectfont
+      \setlength{\tabcolsep}{#2}%
+      \begin{tabular}{#5}
+        \toprule
+        #6\\
+        \midrule
+  }{\bottomrule\end{tabular}\notatablacotejo\end{table}}
+  \newcommand{\letraformato}{\small}
+\fi
 
 % Para generar solo la sección de objetivos como PDF aparte se compila
 % objetivos.tex, que define \soloobjetivos y carga este archivo.
@@ -76,7 +123,10 @@
   \clearpage\section*{\normalfont\textbf{#1}}\addcontentsline{toc}{section}{#1}}}
 \newcommand{\apendiceindice}[2]{\addcontentsline{toc}{section}{\appendixname~#1: #2}}
 
-\fancypagestyle{titlepage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{titlepage}{%
+  \fancyhf{}%
+  \ifdefined\soloprotocolo\fancyhead[R]{\thepage}\fi
+  \renewcommand{\headrulewidth}{0pt}}
 
 \renewcommand{\figurenote}[1]{\par\noindent\textit{\notelabel.} #1\par}
 \renewcommand{\tablenote}[1]{\par\smallskip\figurenote{#1}}
@@ -97,6 +147,7 @@
 % La lista de cotejo del protocolo llama «Fuentes Consultadas» a las referencias.
 \ifdefined\soloprotocolo
 \DefineBibliographyStrings{spanish}{references={Fuentes Consultadas}}
+\AtBeginBibliography{\sloppy\setlength{\emergencystretch}{4em}}
 \fi
 
 % ----------------------------- Datos ---------------------------------
@@ -139,7 +190,11 @@
 \authorsaffiliations{{Ingeniería en Sistemas Computacionales, Tecnológico de Estudios Superiores de Chalco}}
 
 % Modo stu
+\ifdefined\soloprotocolo
+\course{Taller de Investigación I (grupo 4751, turno vespertino)}
+\else
 \course{Investigación (grupo 4751, turno vespertino)}
+\fi
 \ifdefined\soloavances
 \professor{Docente: OMAR HETZAEL LOPEZ ALMONTE}
 \duedate{13 de octubre de 2026}
@@ -239,6 +294,7 @@
 
 	\printbibliography
 
+	\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 	\appendix
 
 	\clearpage
@@ -261,6 +317,7 @@
 
 	\clearpage
 	\input{apendices/g-consentimiento}
+	\addtocontents{toc}{\protect\setcounter{tocdepth}{2}}
 \else
 \ifdefined\solometodo
 	\input{secciones/16-bosquejo-metodo}

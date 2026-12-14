@@ -8,13 +8,25 @@ sujetos obligados, y se completa con la entrevista a Control Escolar
 (Apéndice~B, pregunta 4). Al revisar cada ley se anota el artículo que
 sustenta cada requisito.
 
-\medskip
-\noindent
-{\small\linespread{1}\selectfont\renewcommand{\arraystretch}{1.4}
-	\begin{tabular}{|p{3cm}|p{5.2cm}|p{2.6cm}|p{3.6cm}|}
-		\hline
-		\textbf{Requisito} & \textbf{Cómo se atiende en el prototipo} & \textbf{Artículo y ley} & \textbf{Acuerdo con Control Escolar} \\
-		\hline
+\newcommand{\encabezadoficha}{%
+	\hline
+	\textbf{Requisito} & \textbf{Cómo se atiende en el prototipo} &
+	\textbf{Artículo y ley} & \textbf{Acuerdo con Control Escolar} \\
+	\hline}
+\ifdefined\soloprotocolo
+	\newenvironment{ficharequisitos}[1]{%
+		\begin{longtable}{#1}
+		\encabezadoficha\endhead
+	}{\end{longtable}}
+\else
+	\newenvironment{ficharequisitos}[1]{%
+		\medskip\noindent\small\linespread{1}\selectfont
+		\renewcommand{\arraystretch}{1.4}%
+		\begin{tabular}{#1}
+		\encabezadoficha
+	}{\end{tabular}}
+\fi
+\begin{ficharequisitos}{|P{3cm}|P{5.2cm}|P{2.6cm}|P{3.6cm}|}
 		Aviso de privacidad & Se entrega antes del alta del estudiante (Apéndice~G). & & \\[1.2em] \hline
 		Consentimiento & Firma del estudiante antes del alta; quien no firme entra con la revisión manual. & & \\[1.2em] \hline
 		Finalidad & Los datos se usan solo para validar el ingreso y evaluar el prototipo. & & \\[1.2em] \hline
@@ -23,4 +35,4 @@ sustenta cada requisito.
 		Conservación y supresión & Los registros se eliminan al terminar el periodo acordado. & & \\[1.2em] \hline
 		Derechos de acceso, rectificación, cancelación y oposición & El estudiante puede pedir sus registros o su baja del piloto con el responsable designado. & & \\[1.2em] \hline
 		Responsable & Área del plantel que resguarda los registros del piloto. & & \\[1.2em] \hline
-	\end{tabular}}
+\end{ficharequisitos}

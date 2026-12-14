@@ -9,81 +9,61 @@
 % 2026-11-30 tras la auditoría de rasgos de IA). Los de 2023 y 2024 que se retiraron quedan comentados
 % al final de este archivo.
 \section{Antecedentes}
-Los estudios que sirven de antecedente a este proyecto se publicaron en 2026.
-\textcite{cano2026sistema} construyeron un sistema para pasar lista con
-códigos QR en una institución de educación superior; buscaban un control
-académico con menos errores que el registro tradicional. El trabajo siguió
-las etapas de un desarrollo tecnológico aplicado (requisitos, modelado con
-UML, arquitectura y prototipo) y terminó con instrumentos aplicados a
-posibles usuarios, quienes valoraron la facilidad de uso, la confiabilidad y
-la utilidad del sistema. Según los autores, el registro se volvió más rápido,
-preciso y transparente, y los usuarios lo aceptaron bien, aunque el resumen
-no da cifras de tiempo, precisión ni satisfacción. Para este proyecto, el
-estudio confirma que el QR tiene buena acogida entre universitarios; su
-alcance, en cambio, es el aula, y no mide cuánto tarda cada registro, uno de
-los indicadores que aquí se usan.
+Los cinco estudios de esta sección se publicaron en 2026. Aportan resultados
+sobre registro de asistencia, validación de credenciales y operación de
+accesos físicos.
 
-El riesgo de que un código se comparta lo estudiaron
-\textcite{amoanu2026rotatingqr} en una plataforma web para registrar la
-asistencia de personal y de eventos. Su protocolo usa códigos QR rotativos
-autenticados, revisa la sesión y el horario, y aplica una geocerca que se
-endurece cuando la ubicación reportada es poco precisa. Lo probaron con
-pruebas controladas de la aplicación y con simulaciones de la geocerca bajo
-tres modelos de error de ubicación, cada una repetida con 30 semillas. Todas
-las credenciales inválidas que probaron fueron rechazadas. La geocerca fue
-otro asunto: con 15 m de precisión, la regla de radio fijo aceptó por error
-el 4.15\,\% de los intentos y rechazó por error el 3.70\,\%; la regla
-estricta llevó las aceptaciones falsas a 0.00\,\% a cambio de subir los
-rechazos falsos a 20.30\,\%. Un código vigente reenviado con coordenadas
-falsas dentro de la geocerca también pasó. De ahí que los autores hablen de
-un compromiso entre seguridad y comodidad, y de los límites de la ubicación
-que entrega el navegador. A este proyecto le deja una lección: renovar el
-código en intervalos cortos frena las credenciales inválidas, pero no basta
-contra el reenvío de un código vigente. Todo, eso sí, se midió en condiciones
-controladas, sin usuarios reales en un acceso.
+\textcite{cano2026sistema} desarrollaron un sistema para pasar lista en el
+aula que combinaba QR, biometría facial y geolocalización. El estudio incluyó
+análisis de requisitos, modelado con UML y pruebas
+con usuarios. Los autores reportaron una valoración favorable del sistema y
+menos tiempo dedicado al pase de lista. El resumen no cuantifica esa
+reducción. La aplicación era de asistencia académica, por lo que el resultado
+deja abierta la pregunta de cuánto tardaría la validación en un acceso
+peatonal.
 
-El trabajo más parecido al lector del prototipo es el de
-\textcite{henriana2026gate}, quienes montaron una barrera automática para la
-entrada de vehículos a la Universidad Sultan Ageng Tirtayasa, en Indonesia.
-La barrera valida un código QR y lee la placa con reconocimiento óptico de
-caracteres; la controla un microcontrolador ESP32 conectado a un servidor
-web, y el desarrollo siguió el modelo en cascada. De 54 registros de
-vehículos, el 70\,\% se validó sin problema y el 30\,\% falló, ya fuera por
-poca luz o por la posición de la cámara. Aun así, los autores consideran que
-el sistema da más seguridad y orden al estacionamiento. La coincidencia con
-este proyecto está en el uso de un ESP32 y un código QR para abrir un acceso
-físico; la diferencia, en que se trata de vehículos y no de peatones. Las
-fallas por iluminación y por la cámara son un aviso: la tasa de lecturas
-fallidas tiene que medirse en el acceso donde se instale el lector.
+\textcite{amoanu2026rotatingqr} evaluaron una plataforma de asistencia para
+personal y eventos que combinaba códigos QR rotativos autenticados,
+comprobaciones de sesión y horario y una geocerca ajustada según la precisión
+de la ubicación. Hicieron pruebas controladas de la aplicación y simularon
+la geocerca con tres modelos de error, repetidos con 30 semillas. En la
+simulación principal, para una precisión reportada de 15 m, la regla de radio
+fijo produjo 4.15\,\% de aceptaciones falsas y 3.70\,\% de rechazos falsos.
+Con la regla más estricta, las tasas fueron de 0.00\,\% y 20.30\,\%,
+respectivamente. La aplicación rechazó las credenciales inválidas que se
+probaron, aunque aceptó un código vigente reenviado con coordenadas falsas
+dentro de la geocerca. Para el piloto del \tescha{}, el hallazgo ayuda a
+distinguir la validez del código de la identidad de quien lo presenta.
 
-En México, la Universidad Autónoma del Estado de Hidalgo sustituyó la
-revisión manual de sus estudiantes, que dejaba registros duplicados, errores,
-filas largas y poco rastro de quién entraba, por el sistema automatizado que
-describen \textcite{tinajero2026acceso}. Cada estudiante presenta un código
-de barras con su número de cuenta y el sistema lo compara con la base de
-datos institucional. Está hecho en Python, con MySQL en un servidor local y
-lectores conectados por puerto serial, así que funciona sin internet. En su
-implementación atendió cerca de 4,500 estudiantes al día con respuestas de
-menos de un segundo. Para los autores, una arquitectura económica puede rendir
-como una comercial, y dejan para después el QR, las tarjetas RFID, los
-torniquetes y el reconocimiento facial. El caso muestra que un lector
-sencillo soporta el flujo de un plantel. Le faltan dos cosas que este
-proyecto sí aborda: el código de barras es fijo y puede copiarse, y no se
-comparó la fila ni el tiempo de validación con los de la revisión manual.
+En la Universidad Sultan Ageng Tirtayasa, en Indonesia,
+\textcite{henriana2026gate} instalaron una barrera para vehículos. El sistema
+usa un ESP32 conectado a un servidor web y valida tanto el QR como la placa,
+que lee mediante reconocimiento óptico de caracteres. Se desarrolló con un
+modelo en cascada. En 54 registros de vehículos, la validación conjunta tuvo
+éxito en el 70\,\% de los casos. Los autores atribuyeron el 30\,\% restante
+a la iluminación o a la posición de la cámara. Esos factores orientan las
+pruebas del lector peatonal, que medirán su desempeño con distintas
+condiciones de luz, brillo de pantalla y distancia.
 
-Una visión de conjunto la ofrece la revisión sistemática de
-\textcite{alsawi2026qracs}, que reúne estudios de 2015 a 2023 sobre control
-de acceso con QR y examina su arquitectura, sus mecanismos de seguridad y los
-modelos de amenazas que consideran. Los autores parten de los problemas de
-las llaves, las tarjetas magnéticas y la biometría (pérdidas, duplicados,
-instalación cara y mantenimiento complicado) y explican que el QR ganó
-terreno con la difusión de los teléfonos inteligentes, por ser flexible y
-barato. Para ellos, estos sistemas sí mejoran la operación y la seguridad,
-sobre todo combinados con otras tecnologías, pero conservan puntos débiles de
-seguridad, robustez y despliegue. La revisión respalda el QR como base del
-control de acceso y, al mismo tiempo, deja claro que su seguridad y su
-funcionamiento hay que probarlos en cada lugar, que es lo que se hará en el
-acceso peatonal del \tescha{}.
+\textcite{tinajero2026acceso} documentaron el uso de lectores de código de
+barras en la Universidad Autónoma del Estado de Hidalgo. Cada estudiante
+presentaba una credencial con su número de cuenta y el sistema lo consultaba
+en la base de datos institucional. La instalación funcionaba en una red
+local con Python, MySQL y lectores conectados por puerto serial. Los autores
+reportaron un flujo de unos 4,500 estudiantes diarios y respuestas de menos
+de un segundo. El QR, las tarjetas RFID, los torniquetes y el reconocimiento
+facial quedaron como propuestas de ampliación. En el \tescha{} se medirá el
+tiempo completo de validación y la longitud de la fila frente a una línea
+base con revisión visual.
+
+\textcite{alsawi2026qracs} revisaron estudios publicados entre 2015 y 2023
+sobre la arquitectura, la seguridad y el desempeño de los sistemas de acceso
+por QR. Señalan que su uso se extendió con la disponibilidad de teléfonos
+inteligentes y que puede ofrecer una alternativa de bajo costo. La revisión
+identifica posibles mejoras en la operación y problemas recurrentes de
+seguridad y despliegue. Para este proyecto son relevantes dos aspectos que
+la revisión distingue: cómo se valida el código y cómo se comporta el
+sistema una vez instalado.
 
 % ---------------------------------------------------------------------
 % Antecedentes retirados el 2026-11-12 por no ser de 2025 o 2026.
