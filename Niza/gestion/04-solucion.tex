@@ -19,8 +19,7 @@ llamado código QR, como los que se leen con la cámara del teléfono.
 	      hora en una base de datos, que es el archivo donde se almacena la
 	      información.
 	\item El personal de vigilancia y Control Escolar consultan esos registros
-	      en un panel web: ingresos por hora, intentos rechazados y estudiantes
-	      que llevan varios días sin entrar.
+	      en un panel web, con ingresos por hora e intentos rechazados.
 \end{enumerate}
 
 \begin{figure}[tbp]
@@ -47,18 +46,14 @@ llamado código QR, como los que se leen con la cámara del teléfono.
 \end{figure}
 
 \subsection{Por Qué el Código Cambia}
-Cada código lleva una firma digital llamada HMAC, una contraseña de un solo
-uso que solo el servidor sabe calcular. Si alguien cambia el código, la firma
-deja de coincidir y se rechaza. Como además el código se renueva cada pocos
-segundos, una captura de pantalla compartida deja de servir al poco tiempo.
-Este tipo de firma resiste el reenvío y la modificación del mensaje
-\parencite{subpratatsavee2015hmac}, y la renovación periódica ya se probó en
-una universidad del Reino Unido, donde un código renovado cada 20 segundos
-impidió que los estudiantes se reenviaran capturas \parencite{nwabuwe2023dynamicqr}.
+El servidor usa HMAC para comprobar que el código sea auténtico y esté
+íntegro \parencite{subpratatsavee2015hmac}. El código tiene una vigencia
+corta. En una prueba de asistencia universitaria con renovación cada 20
+segundos, el sistema rechazó una captura compartida porque el código
+ya había vencido \parencite{nwabuwe2023dynamicqr}.
 
 \subsection{Límite de la Solución}
-El código que cambia impide reutilizar capturas, pero no impide que un
-estudiante preste su celular a otra persona. Por eso el proyecto busca reducir
-la suplantación, no eliminarla. Además, como la medición se hace en un solo
-acceso y sin grupo de comparación, los resultados se tomarán como evidencia
-orientativa, no como prueba definitiva.
+Un código válido acredita que la credencial digital pasó las comprobaciones
+del servidor. La identidad de quien sostiene el teléfono requiere una
+comprobación adicional. Como el piloto se hará en un solo acceso, sus
+resultados servirán para orientar decisiones sobre ese acceso.
