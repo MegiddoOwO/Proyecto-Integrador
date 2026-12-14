@@ -5,9 +5,9 @@ la literatura \parencite{kao2011physical}, y su bajo costo frente a otras
 tecnologías (Tabla~\ref{tab:comparativa}) hace viable construir y probar un
 prototipo con los recursos del equipo. Frente a NFC, una comparación en
 transacciones móviles encontró que el QR se procesa con mayor rapidez, aunque
-no incorpora cifrado propio \parencite{harnaningrum2024comparison}; esa
-carencia se compensa con la firma HMAC descrita en Delimitación. Además, el
-estudiante usa su propio celular, por lo que no hace falta emitir tarjetas.
+no incorpora cifrado propio \parencite{harnaningrum2024comparison}. En
+el prototipo se usará HMAC para autenticar el código. Mostrar el QR en el
+teléfono permite prescindir de tarjetas nuevas.
 Frente al reconocimiento facial, el QR no requiere procesamiento pesado ni
 trata datos biométricos, cuya aceptación entre estudiantes universitarios
 depende en buena medida de la confianza y de la seguridad que perciben
@@ -41,10 +41,7 @@ decir, si cuenta con un celular propio, con conexión a internet y con batería
 suficiente al llegar al plantel; esto se indaga en la Sección~IV del
 Apéndice~A.
 
-La investigación es necesaria porque hoy no existen datos que midan el
-problema en el \tescha{}: se desconoce cuánto tiempo espera un estudiante para
-entrar y con qué frecuencia se usan credenciales ajenas. Levantar esa información y
-contrastarla con el desempeño de un prototipo permitirá saber, con evidencia y
-no con suposiciones, si esta solución de bajo costo ayuda a aliviar los
-estragos del sistema actual y si justifica su adopción en el resto de los
+La línea base aportará mediciones del acceso actual en el \tescha{}.
+Comparar el tiempo de validación y la longitud de la fila con los datos
+del piloto ayudará a decidir si conviene evaluar el sistema en otros
 accesos del plantel.

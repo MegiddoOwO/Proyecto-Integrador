@@ -8,10 +8,10 @@
 % Por ahora solo lo carga marco-teorico.tex (\solomarcoteorico).
 % La tabla de decisiones se retiró a tablas/decisiones-marco.tex.
 \section{Marco Teórico}
-Este marco teórico describe los conceptos y las tecnologías en que se apoya el
-sistema de acceso con códigos QR dinámicos. Primero se definen los términos
-del proyecto, después se exponen las ventajas de cada tecnología y al final
-se presenta la ley de protección de datos personales aplicable.
+El prototipo enlaza la lectura de un código QR, la validación del ingreso
+y su registro. El marco teórico explica cómo funciona cada parte, cómo se
+comparará el desempeño del acceso antes y durante el piloto y qué reglas
+se aplican al registro de datos personales.
 
 \subsection{Definiciones}
 El control de acceso es el proceso mediante el cual una institución regula
@@ -34,11 +34,11 @@ En cuanto a las variables que se miden, el tiempo de validación es el tiempo
 que transcurre desde que el estudiante llega al punto de revisión hasta que lo
 cruza, sea con revisión visual o con lectura del código QR. La longitud de la
 fila es el número de personas que esperan para cruzar ese punto, y su valor
-máximo se registra en la franja horaria del estudio. La tasa de lecturas
-fallidas es la proporción de intentos de lectura del código que el lector no
-logra resolver. Son definiciones operativas del proyecto, es decir, indican
-cómo se mide cada variable, y se registran con el mismo formato antes y
-durante el piloto para que sean comparables. Por último, un diseño
+máximo se registra cada cinco minutos. Ambos indicadores se anotarán en
+la misma hoja antes y durante el piloto. En las pruebas de banco, la tasa de
+lecturas fallidas será la proporción de lecturas que incumplan el criterio
+del Apéndice~E: reconocer el código al primer intento y en no más de cinco
+segundos. Un diseño
 cuasiexperimental es aquel en el que se evalúa el efecto de una intervención
 sin asignar al azar a los participantes \parencite{campbellstanley1963}, y los
 datos personales son cualquier información concerniente a una persona
@@ -52,18 +52,17 @@ tarjetas magnéticas y la biometría, presentan pérdida, duplicación, costos
 altos de instalación y complejidad de mantenimiento. Cuando la validación
 consiste en revisar visualmente una credencial, depende de la atención del
 personal de vigilancia, y esa dependencia ya se ha documentado como fuente de
-insatisfacción en otros planteles \parencite{torres2019qr}. Además, el tiempo
-de espera de los estudiantes y la concentración de sus llegadas se han
-estudiado como un aspecto que se puede optimizar en los servicios escolares
-\parencite{talavera2025espera}. El tiempo de validación y la longitud de la
-fila son las dos manifestaciones de ese problema que pueden observarse en el
-sitio.
+insatisfacción en otros planteles \parencite{torres2019qr}. El tiempo de
+espera de los estudiantes y la concentración de sus llegadas también se han
+estudiado como algo que se puede mejorar en los servicios escolares
+\parencite{talavera2025espera}. Del problema, lo que puede medirse en el sitio
+es el tiempo de validación y la longitud de la fila.
 
 \subsubsection{Ventajas del Código QR}
 Según \textcite{densowave2025qr}, las características principales del código
 QR son una alta capacidad de codificación de datos, un tamaño de impresión
 reducido, la resistencia a la suciedad y al daño, y la posibilidad de leerse
-desde cualquier dirección; además, puede corregirse a sí mismo y recuperar los
+desde cualquier dirección; también puede corregirse a sí mismo y recuperar los
 datos originales aunque esté parcialmente manchado o dañado, y existen 40
 versiones del símbolo. Su uso para el control de acceso físico se propuso
 desde hace más de una década \parencite{kao2011physical}.
@@ -71,37 +70,34 @@ desde hace más de una década \parencite{kao2011physical}.
 A estas características se suman otras ventajas para el control de acceso.
 El código QR se procesa con rapidez, como se observó en transacciones móviles
 \parencite{harnaningrum2024comparison}; el estudiante lo muestra desde su
-propio celular, por lo que no hace falta emitir tarjetas ni registrar datos
+propio celular, así que no hace falta emitir tarjetas ni registrar datos
 biométricos, y la revisión de \textcite{alsawi2026qracs} lo presenta como una
-alternativa flexible y de bajo costo.
+alternativa flexible y económica.
 
 \subsubsection{Código QR Dinámico}
-El código QR dinámico renueva su contenido en intervalos cortos. Su ventaja
-es que una captura de pantalla compartida deja de ser válida al poco tiempo,
-mientras que un código estático puede copiarse y reenviarse como imagen. La
-estrategia ya se probó en una universidad con un código renovado cada 20
-segundos, que impidió que los estudiantes reenviaran capturas de pantalla
-\parencite{nwabuwe2023dynamicqr}, y se propuso combinada con una contraseña de
-un solo uso para el acceso a laboratorios universitarios
-\parencite{chaabani2023labqr}. Su límite es que protege contra capturas
-reutilizadas, pero no contra un estudiante que preste su celular.
+Un código QR dinámico se renueva en intervalos cortos. Una captura conserva
+el código que estaba en pantalla y su vigencia termina en el mismo momento
+que la del original. En una prueba de asistencia universitaria con
+renovación cada 20 segundos, el sistema rechazó una captura compartida
+porque el código ya había vencido \parencite{nwabuwe2023dynamicqr}. También se
+ha propuesto combinar el QR con una contraseña de un solo uso para acceder
+a laboratorios universitarios \parencite{chaabani2023labqr}.
 
 \subsubsection{Firma HMAC y Contraseñas de un Solo Uso}
-El código QR no incorpora cifrado propio
-\parencite{harnaningrum2024comparison}, por lo que su contenido se protege con
-una firma. La ventaja del HMAC es que quien no conoce la clave secreta no
-puede generar una firma válida ni modificar un mensaje sin que se note
-\parencite{krawczyk1997hmac}. La ventaja de TOTP es que cada valor deja de
-servir al transcurrir un intervalo corto \parencite{mraihi2011totp}, lo que
-impide reutilizar un código vencido. La combinación de una contraseña de un
-solo uso basada en HMAC con el código QR ya se ha propuesto para autenticar
-transacciones \parencite{subpratatsavee2015hmac}. Al validar, el servidor debe
-tolerar un pequeño desfase entre el reloj del lector y el del celular.
+El QR codifica información sin cifrarla por sí mismo
+\parencite{harnaningrum2024comparison}. HMAC cumple otra función: permite
+comprobar que el mensaje se autenticó con la clave secreta y que su
+contenido se conserva íntegro \parencite{krawczyk1997hmac}. En TOTP,
+la validez depende del intervalo de tiempo \parencite{mraihi2011totp}.
+La combinación de una contraseña de un solo uso basada en HMAC con el QR
+se ha propuesto para autenticar transacciones
+\parencite{subpratatsavee2015hmac}. En el prototipo, las pruebas de
+banco comprobarán la tolerancia al desfase de reloj.
 
 \subsection{Lector del Prototipo}
-El lector es el dispositivo que captura la imagen del código QR en el acceso y
-la envía al servidor para su validación. Se construye con componentes de bajo
-costo y conectividad inalámbrica integrada.
+El lector captura y decodifica el QR en el acceso. El servidor recibe
+el código leído y decide si autoriza el ingreso. Los módulos ESP32
+incorporan la conectividad inalámbrica prevista en el diseño.
 
 \subsubsection{Microcontrolador ESP32}
 El ESP32 puede funcionar como un sistema autónomo o como dispositivo auxiliar
@@ -112,24 +108,20 @@ red adicional.
 \subsubsection{Módulo ESP32-CAM}
 El ESP32-CAM es muy usado para prototipar aplicaciones de visión embebida y
 destaca por su bajo costo, su versatilidad y su conectividad inalámbrica
-integrada \parencite{nowroz2025esp32cam}. Estas ventajas permiten capturar la
-imagen del código QR y enviarla al servidor con un solo componente. Sin
-embargo, la referencia de desempeño disponible para este módulo aborda la
-transmisión de video y no la decodificación de códigos QR
-\parencite{nowroz2025esp32cam}, por lo que el tiempo de lectura y la tasa de
-lecturas fallidas se miden con el propio prototipo, bajo distintas
-condiciones de iluminación, brillo y distancia.
+integrada \parencite{nowroz2025esp32cam}. La misma referencia describe el desempeño del módulo al transmitir video.
+El tiempo de lectura del QR y la tasa de fallos se medirán en el prototipo,
+con distintas condiciones de iluminación, brillo y distancia.
 
 \subsection{Diseño Cuasiexperimental}
 En la forma de preprueba y posprueba con un solo grupo, la variable de interés
 se mide antes y después de la intervención en el mismo grupo
-\parencite{cranmer2017pretestposttest}. Su ventaja es que permite evaluar una
-intervención cuando no es posible dividir al azar a los participantes, como
-ocurre con los estudiantes que llegan a un mismo acceso: basta comparar la
-línea base con el piloto, como en un estudio piloto que evaluó con este diseño
-un recurso con códigos QR \parencite{ortiz2026qrpilot}. Su limitación es que otros factores, como una variación en la afluencia, pueden
-explicar un cambio, por lo que los resultados valen para el caso estudiado y
-no se generalizan. El tipo y el alcance de la investigación se apoyan, además,
+\parencite{cranmer2017pretestposttest}. Sirve para evaluar una intervención
+cuando no se puede repartir al azar a los participantes, como sucede con los
+estudiantes que llegan a un mismo acceso. Una comparación antes y después
+también se utilizó para evaluar un recurso con códigos QR en otro contexto
+\parencite{ortiz2026qrpilot}. En este estudio, una diferencia entre la línea
+base y el piloto también podría deberse a cambios en la afluencia. El
+resultado se interpretará para el acceso estudiado. El tipo y el alcance de la investigación se apoyan también
 en \textcite{hernandezsampieri2014metodologia}.
 
 \subsection{Ley de Protección de Datos Personales}
@@ -140,30 +132,26 @@ en posesión de sujetos obligados, tanto general como estatal.
 
 \subsubsection{Ley General}
 La Ley General de Protección de Datos Personales en Posesión de Sujetos
-Obligados establece las bases, principios y procedimientos para garantizar el
-derecho de toda persona a la protección de sus datos personales en posesión de
-sujetos obligados, entre los que se encuentran las autoridades, entidades,
-órganos y organismos de las entidades federativas
-\parencite[art.~2, fracs.~I y V]{lgpdppso2025}. Define el tratamiento como
-cualquier operación o conjunto de operaciones, manuales o automatizadas,
-aplicadas a los datos personales, como su obtención, registro, almacenamiento
-o acceso \parencite[art.~3, frac.~XXXI]{lgpdppso2025}. De esta ley se
-desprenden cuatro obligaciones para el sistema. La primera es observar los
-principios de licitud, finalidad, lealtad, consentimiento, calidad,
-proporcionalidad, información y responsabilidad
-\parencite[art.~10]{lgpdppso2025}. La segunda es informar al titular, mediante
-el aviso de privacidad, la existencia y las características principales del
-tratamiento de sus datos \parencite[art.~20]{lgpdppso2025}. La tercera es
-establecer y mantener medidas de seguridad de carácter administrativo, físico
-y técnico que protejan los datos contra daño, pérdida, alteración, destrucción
-o uso, acceso o tratamiento no autorizado \parencite[art.~25]{lgpdppso2025}.
-La cuarta es permitir que el titular solicite el acceso, la rectificación, la
-cancelación o la oposición al tratamiento de sus datos
+Obligados fija las bases para proteger los datos personales que tienen en su
+poder los sujetos obligados, entre ellos las autoridades y los organismos
+públicos de las entidades federativas
+\parencite[art.~2, fracs.~I y V]{lgpdppso2025}. Para esta ley, tratar datos
+abarca cualquier operación con ellos, manual o automatizada, desde obtenerlos
+y registrarlos hasta guardarlos o consultarlos
+\parencite[art.~3, frac.~XXXI]{lgpdppso2025}. Al sistema le impone cuatro
+obligaciones: respetar los principios de licitud, finalidad, lealtad,
+consentimiento, calidad, proporcionalidad, información y responsabilidad
+\parencite[art.~10]{lgpdppso2025}; avisar al titular, por medio del aviso de
+privacidad, que sus datos se tratan y en qué condiciones
+\parencite[art.~20]{lgpdppso2025}; proteger los datos con medidas
+administrativas, físicas y técnicas contra pérdida, daño, alteración o uso y
+acceso no autorizados \parencite[art.~25]{lgpdppso2025}, y atender las
+solicitudes de acceso, rectificación, cancelación u oposición del titular
 \parencite[art.~37]{lgpdppso2025}.
 
 \subsubsection{Ley del Estado de México}
 En el ámbito estatal, el tratamiento se rige por la Ley de Protección de Datos
 Personales en Posesión de Sujetos Obligados del Estado de México y Municipios
 \parencite{edomex2017datos}. De ahí que uno de los objetivos del proyecto sea
-identificar los requisitos que esta normativa impone al sistema, consultando
-además a Control Escolar, antes de diseñarlo.
+identificar los requisitos que esta normativa impone al sistema, con una
+consulta a Control Escolar, antes de diseñarlo.

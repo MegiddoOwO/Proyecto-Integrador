@@ -8,35 +8,34 @@
 % El presupuesto es el mismo del plan de gestión (Tabla tab:costos), con el
 % desglose de lo que incluye cada partida; no se agregaron precios nuevos.
 \section{Cronograma}
-El cronograma ordena en el tiempo las actividades necesarias para responder
-la pregunta de investigación. Abarca del 28 de septiembre de 2026 al 29 de
-enero de 2027 y se divide en tres etapas. La primera es la elaboración del
-protocolo, que ya concluyó con la entrega del bosquejo del método. La segunda
-es el trabajo de campo: autorizaciones, aplicación de los instrumentos,
-pruebas de banco y piloto en el acceso peatonal del \tescha{}. La tercera es
-el análisis de los datos y la presentación de los resultados. Las fechas del
-trabajo de campo son las del calendario de recolección del bosquejo del
-método y del plan de acción del Apéndice~D.
+El calendario abarca del 28 de septiembre de 2026 al 29 de enero de
+2027. Primero se prepara el protocolo. La segunda etapa reúne las
+autorizaciones, la recolección de datos, las pruebas de banco y el
+piloto en el acceso peatonal del \tescha{}. Al final se analizan y
+presentan los resultados. Las fechas propuestas para el trabajo de campo
+coinciden con el bosquejo del método y el Apéndice~D.
 
 La Tabla~\ref{tab:cronograma} presenta cada actividad con su periodo, su
 responsable y el producto que deja, y la Figura~\ref{fig:gantt} muestra las
 mismas actividades en un diagrama de Gantt.
 
-\begin{table}[htbp]
-	\caption{Cronograma de Actividades}
-	\label{tab:cronograma}
-	\small\linespread{1}\selectfont\setlength{\tabcolsep}{3pt}
-	\begin{tabular}{@{}P{5.3cm}P{3.7cm}P{3cm}P{3.8cm}@{}}
-		\toprule
-		Actividad & Periodo & Responsable & Producto \\
-		\midrule
-		\multicolumn{4}{@{}l}{\textit{Etapa 1. Elaboración del protocolo}} \\[0.2em]
+\begin{tablacotejo}{htbp}{3pt}
+	{Cronograma de Actividades}{tab:cronograma}
+	{@{}P{5.3cm}P{3.7cm}P{3cm}P{3.8cm}@{}}
+	{Actividad & Periodo & Responsable & Producto}
+	{Elaboración propia a partir del calendario de recolección del
+		bosquejo del método, del Apéndice~D y del plan de gestión del proyecto.
+		Las fechas de la etapa 2 en adelante son una propuesta sujeta al
+		calendario escolar, a la autorización del plantel y a que el prototipo
+		pase las pruebas de banco. El receso del 21 de diciembre al 1 de enero
+		no se cuenta.}
+		\multicolumn{4}{@{}l}{\textit{Etapa 1. Elaboración del protocolo}} \\*[0.2em]
 		Planteamiento del problema y objetivos & Entrega: 30 de septiembre de 2026 & Todo el equipo & Planteamiento y objetivos \\[0.4em]
 		Justificación & Entrega: 15 de octubre de 2026 & Todo el equipo & Justificación \\[0.4em]
 		Marco teórico & Entrega: 27 de octubre de 2026 & Todo el equipo & Marco teórico \\[0.4em]
 		Hipótesis & Entrega: 12 de noviembre de 2026 & Todo el equipo & Hipótesis de investigación \\[0.4em]
 		Bosquejo del método & Entrega: 17 de noviembre de 2026 & Todo el equipo & Bosquejo del método y Apéndices A a G \\[0.4em]
-		\multicolumn{4}{@{}l}{\textit{Etapa 2. Trabajo de campo}} \\[0.2em]
+		\multicolumn{4}{@{}l}{\textit{Etapa 2. Trabajo de campo}} \\*[0.2em]
 		Desarrollo y ajuste del prototipo (hardware, lector y servidor) & 26 de octubre al 27 de noviembre de 2026 & Daniel Arellano, Ian Flores, Miguel Jurado y Juan Fernando Reyes & Prototipo integrado \\[0.4em]
 		Solicitud de autorización a la Dirección y a Control Escolar & 18 al 20 de noviembre de 2026 & Juan Esteban Anzures & Oficio de solicitud \\[0.4em]
 		Revisión de la legislación de protección de datos & 18 al 27 de noviembre de 2026 & Miguel Jurado & Ficha de requisitos (Apéndice~F) \\[0.4em]
@@ -47,25 +46,18 @@ mismas actividades en un diagrama de Gantt.
 		Primera serie de observación (línea base) & 30 de noviembre al 4 de diciembre de 2026 & Bryan Villegas & Hoja de observación (Apéndice~C) \\[0.4em]
 		Instalación, alta de estudiantes y adaptación & 7 y 8 de diciembre de 2026 & Daniel Arellano y Juan Fernando Reyes & Consentimientos (Apéndice~G) \\[0.4em]
 		Segunda serie de observación (piloto) & 9 al 15 de diciembre de 2026 & Bryan Villegas & Hoja de observación (Apéndice~C) \\[0.4em]
-		\multicolumn{4}{@{}l}{\textit{Etapa 3. Análisis y resultados}} \\[0.2em]
+		\multicolumn{4}{@{}l}{\textit{Etapa 3. Análisis y resultados}} \\*[0.2em]
 		Procesamiento y análisis de los datos & 16 de diciembre de 2026 al 15 de enero de 2027 & Todo el equipo & Base de datos y resultados \\[0.4em]
 		Presentación de resultados & 18 al 29 de enero de 2027 & Juan Esteban Anzures & Informe final \\
-		\bottomrule
-	\end{tabular}
-	\tablenote{Elaboración propia a partir del calendario de recolección del
-		bosquejo del método, del Apéndice~D y del plan de gestión del proyecto.
-		Las fechas de la etapa 2 en adelante son una propuesta sujeta al
-		calendario escolar, a la autorización del plantel y a que el prototipo
-		pase las pruebas de banco. El receso del 21 de diciembre al 1 de enero
-		no se cuenta.}
-\end{table}
+\end{tablacotejo}
 
 \begin{figure}[htbp]
 	\caption{Diagrama de Gantt del Proyecto}
 	\label{fig:gantt}
 	\centering
 	% x: días desde el lunes 28 de septiembre de 2026; y: una fila por actividad.
-	\begin{tikzpicture}[x=0.084cm,y=-0.5cm,font=\scriptsize]
+	\ifdefined\soloprotocolo\let\letragantt\normalsize\else\let\letragantt\scriptsize\fi
+	\begin{tikzpicture}[x=0.084cm,y=-0.5cm,font=\letragantt]
 		% Receso escolar (21 de diciembre al 1 de enero).
 		\fill[gray!15] (84,0.4) rectangle (96,14.6);
 		\node[gray!70!black,rotate=90] at (90,7.5) {Receso};
@@ -125,34 +117,28 @@ mismas actividades en un diagrama de Gantt.
 		es el receso escolar.}
 \end{figure}
 
-Las actividades de la etapa 2 se encadenan de forma que ninguna dependa de
-un resultado que todavía no existe. Las autorizaciones y la revisión de la
-legislación van primero, porque sin ellas no se puede entrar al acceso ni
-recabar datos personales. Las pruebas de banco coinciden con la primera serie
-de observación: mientras se mide la línea base con la revisión visual de la
-credencial, el prototipo se prueba fuera del acceso, y solo se instala si
-cumple los criterios del Apéndice~E. El piloto termina el 15 de diciembre,
-antes del receso, y la semana del 14 al 18 de diciembre queda como holgura
-para repetir algún día de observación que se pierda. Si las autorizaciones
-se retrasan, el trabajo de campo se recorre en bloque, pero la presentación
-de resultados conserva su fecha y se reduce lo que se analiza antes que el
-número de días observados.
+El trabajo de campo requiere autorización del plantel y una revisión del
+tratamiento de datos. Las pruebas de banco coinciden con la línea base. El
+prototipo solo se instalará si cumple los criterios del Apéndice~E. El
+piloto está previsto hasta el 15 de diciembre. Los días restantes antes
+del receso dan margen para repetir una observación. Si se retrasan las
+autorizaciones, se moverá el trabajo de campo en bloque. Se priorizará
+conservar los días de observación y la fecha de presentación.
 
+\ifdefined\soloprotocolo\clearpage\fi
 \section{Presupuesto}
-El presupuesto es una estimación preliminar hecha con precios de referencia
-del mercado mexicano y se confirma al cotizar. No hay financiamiento externo:
-lo cubren los seis integrantes del equipo, lo que equivale a unos 683 pesos
-por persona. La Tabla~\ref{tab:presupuesto} desglosa cada partida, lo que
-incluye y la etapa en que se ejerce.
+La Tabla~\ref{tab:presupuesto} recoge precios de referencia que deberán
+confirmarse al cotizar. Los seis integrantes prevén cubrir el gasto,
+estimado en 683 pesos por persona.
 
-\begin{table}[htbp]
-	\caption{Presupuesto Estimado del Proyecto}
-	\label{tab:presupuesto}
-	\small\linespread{1}\selectfont\setlength{\tabcolsep}{3pt}
-	\begin{tabular}{@{}P{3.6cm}P{6.6cm}P{3.6cm}r@{}}
-		\toprule
-		Partida & Incluye & Etapa en que se ejerce & Monto (MXN) \\
-		\midrule
+\begin{tablacotejo}{htbp}{3pt}
+	{Presupuesto Estimado del Proyecto}{tab:presupuesto}
+	{@{}P{3.6cm}P{6.3cm}P{3.6cm}r@{}}
+	{Partida & Incluye & Etapa en que se ejerce & Monto (MXN)}
+	{Elaboración propia a partir del presupuesto del plan de gestión
+		del proyecto. Las cerca de 800 horas de trabajo del equipo no se
+		monetizan. Si el plantel presta el servidor, el total baja 970 pesos y
+		queda en 3,130 pesos.}
 		Hardware del prototipo & Lector ESP32-CAM, placa ESP32, motor del torniquete, luces y zumbador, fuente de energía, base de MDF y cableado. & Desarrollo del prototipo & 1,750 \\[0.4em]
 		Servidor, dominio y alojamiento & Servidor con la base de datos, dominio y alojamiento durante cuatro meses. & Desarrollo, piloto y análisis & 970 \\[0.4em]
 		Impresiones y material de campo & Cuestionarios, hojas de observación, guías de entrevista, oficios, avisos de privacidad y formatos de consentimiento. & Trabajo de campo & 600 \\[0.4em]
@@ -162,24 +148,12 @@ incluye y la etapa en que se ejerce.
 		Reserva de contingencia & Cerca del 10\,\% del subtotal, para reponer componentes dañados o precios mayores a los estimados. & Cualquier etapa & 380 \\
 		\midrule
 		Total estimado & & & 4,100 \\
-		\bottomrule
-	\end{tabular}
-	\tablenote{Elaboración propia a partir del presupuesto del plan de gestión
-		del proyecto. Las cerca de 800 horas de trabajo del equipo no se
-		monetizan. Si el plantel presta el servidor, el total baja 970 pesos y
-		queda en 3,130 pesos.}
-\end{table}
+\end{tablacotejo}
 
-Además del gasto en dinero, el proyecto usa recursos que no se compran. El
-\tescha{} aporta el permiso para trabajar en el acceso, un espacio con
-corriente eléctrica y red inalámbrica, el apoyo del personal de vigilancia y
-el padrón de estudiantes de Control Escolar. Los integrantes aportan sus
-computadoras, sus teléfonos y el entorno de programación, que se basa en
-herramientas libres. Estos recursos no se suman al total porque no
-representan una salida de dinero para el proyecto.
+Se solicitará al plantel acceso al espacio, electricidad, conexión y apoyo
+de vigilancia, así como la matrícula por turno. El equipo aportará sus
+computadoras y teléfonos y usará herramientas libres de programación.
 
-El gasto se controla con cuatro reglas: el presupuesto se aprueba antes de
-la primera compra, cada compra se registra con su comprobante y su
-responsable, una variación mayor de 10\,\% en una partida obliga a replantear
-lo que se compra y el gasto acumulado se compara con lo planeado en la junta
-semanal del equipo.
+El equipo aprobará el presupuesto antes de comprar. Guardará los comprobantes
+y registrará quién realizó cada compra. Revisará el gasto cada semana y
+replanteará las partidas con una variación mayor al 10\,\%.

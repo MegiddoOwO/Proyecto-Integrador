@@ -19,11 +19,11 @@ Hora de inicio de clases: \linea[2cm] \quad Puntos de revisión activos ($c$):
 
 \medskip
 \noindent
-{\small
+{\letraformato
 	\begin{tabular}{|p{2.2cm}|p{1.3cm}|p{1.3cm}|p{4.2cm}|p{1.2cm}|p{1.2cm}|p{1.2cm}|}
 		\hline
 		\textbf{Intervalo (min)}         & \textbf{Ingresos}  & \textbf{Fila máx.} &
-		\textbf{Tiempos de revisión (s)} & \textbf{Sin cred.} & \textbf{Sin
+		\textbf{Tiempos de validación (s)} & \textbf{Sin cred.} & \textbf{Sin
 		revisión}                        & \textbf{Rechaz.}                                    \\
 		\hline
 		$-30$ a $-25$                    &                    &                    &   &  &  & \\[0.8em] \hline
@@ -37,21 +37,24 @@ Hora de inicio de clases: \linea[2cm] \quad Puntos de revisión activos ($c$):
 	\end{tabular}}
 
 \subsection{Análisis}
-Con los datos de cada intervalo se calculan la tasa de llegadas
-$\lambda = \mathrm{ingresos}/5$ (estudiantes por minuto), el tiempo medio de
-revisión $\bar{t}$ en segundos, la tasa de servicio de un punto de revisión
-$\mu = 60/\bar{t}$ y la utilización del acceso:
+En cada intervalo, la hoja registra los ingresos completados. Los ingresos
+por minuto ($\mathrm{ingresos}/5$) se usarán como aproximación a la tasa de
+llegadas $\lambda$. Si se acumulan personas en la fila, esa aproximación
+puede quedar por debajo de las llegadas reales. Con el tiempo medio de
+validación $\bar{t}$, en segundos, se estima la tasa de servicio de un
+punto de revisión $\mu = 60/\bar{t}$ y la utilización del acceso
 \[
 	\rho = \frac{\lambda}{c\,\mu}
 \]
-Cuando $\rho \geq 1$, llegan más estudiantes de los que el acceso puede atender
-y la fila crece durante ese intervalo. Comparar $\bar{t}$, $\rho$ y la fila
-máxima antes del piloto y durante él permite comprobar si el prototipo reduce
-el tiempo de ingreso.
+Una utilización estimada de $\rho \geq 1$ indica que el flujo iguala o
+supera la capacidad estimada. Para comparar la línea base y el piloto se
+emplearán el tiempo de validación y la longitud máxima de la fila
+observada. La utilización ayudará a interpretar esos resultados.
 
 Los registros de estudiantes sin credencial, ingresos sin revisión e intentos
 rechazados se describirán por separado como información complementaria sobre
 la seguridad del acceso. Este análisis tendrá carácter secundario respecto
 de la comparación del tiempo de validación y la longitud de la fila. Un aumento
 en los casos detectados se interpretará considerando que puede reflejar una
-mayor capacidad de detección del sistema.
+mayor capacidad de detección del sistema. Para atribuir un rechazo a una
+credencial ajena o vencida sería necesario registrar el motivo.

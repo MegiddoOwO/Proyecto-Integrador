@@ -68,7 +68,7 @@ afirmación (1 = totalmente en desacuerdo, 5 = totalmente de acuerdo).
 	\bottomrule
 \end{tabular}
 
-\medskip
+\ifdefined\soloprotocolo\newpage\else\medskip\fi
 \noindent\textbf{Sección IV. Viabilidad tecnológica}
 \begin{enumerate}\setcounter{enumi}{15}
 	\item ¿Llevas contigo todos los días un teléfono inteligente propio?\\
@@ -80,7 +80,7 @@ afirmación (1 = totalmente en desacuerdo, 5 = totalmente de acuerdo).
 	      \op Siempre \quad \op Casi siempre \quad \op A veces \quad \op Casi nunca
 	\item Si un día no pudieras usar tu celular, ¿qué alternativa preferirías?\\
 	      \op Registro manual con vigilancia \quad \op Credencial con QR impreso
-	      \quad \op Otra: \linea[3cm]
+	      \\\op Otra: \linea[3cm]
 	\item Comentarios o sugerencias sobre el acceso al plantel:\\[0.4em]
 	      \linea[\linewidth]\\[0.8em]\linea[\linewidth]
 \end{enumerate}

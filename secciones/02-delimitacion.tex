@@ -12,16 +12,13 @@ controlado por un microcontrolador ESP32 con cámara (ESP32-CAM), capaz de
 leer un código QR dinámico asignado a cada estudiante, validarlo contra un
 servidor y registrar cada ingreso en una base de datos consultable desde un
 panel web (Figura~\ref{fig:arquitectura}). El código se regenera cada pocos
-segundos y se firma con una contraseña de un solo uso basada en HMAC, un
-esquema que resiste la interceptación, el reenvío y la modificación del
-mensaje \parencite{subpratatsavee2015hmac}; así, una captura de pantalla
-compartida deja de ser válida al poco tiempo. Esta estrategia de regeneración
-periódica ya se ha probado en el control de asistencia de una universidad del
-Reino Unido, donde un código QR renovado cada 20 segundos impidió que los
-estudiantes reenviaran capturas de pantalla entre sí
-\parencite{nwabuwe2023dynamicqr}; otros trabajos han combinado de forma
-similar el QR con una contraseña de un solo uso para el acceso a laboratorios
-universitarios \parencite{chaabani2023labqr}.
+segundos. El servidor comprobará su vigencia y autenticidad con un esquema
+basado en HMAC \parencite{subpratatsavee2015hmac}. En una prueba para registrar
+asistencia en una universidad del Reino Unido, el sistema rechazó una
+captura compartida porque el código, que se renovaba cada 20 segundos, ya
+había vencido \parencite{nwabuwe2023dynamicqr}. También se ha propuesto
+combinar el QR con una contraseña de un solo uso para el acceso a
+laboratorios universitarios \parencite{chaabani2023labqr}.
 
 \begin{figure}[tbp]
 	\caption{Arquitectura Propuesta del Sistema de Acceso por Código QR}
@@ -58,7 +55,6 @@ La delimitación del proyecto en esta etapa es la siguiente:
 	      que no puedan mostrar su código seguirán el procedimiento manual actual.
 \end{itemize}
 
-Cabe reconocer una limitación: un QR dinámico impide reutilizar capturas de
-pantalla, pero no que un estudiante preste su celular a otra persona. Por esa
-razón, el proyecto no pretende eliminar la suplantación, sino ayudar a
-aliviar los estragos que genera el sistema actual.
+La vigencia corta limita el tiempo durante el que puede servir una
+captura. Un código válido por sí solo no demuestra quién lo presentó.
+El piloto medirá el tiempo de validación y la longitud de la fila.
