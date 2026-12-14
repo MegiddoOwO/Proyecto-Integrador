@@ -1,0 +1,517 @@
+% Documentación técnica del sistema Escanea y Entra al 14 de diciembre de 2026.
+% Resume el repositorio escanea-y-entra (servidor, lectores, panel, facial).
+% Se compila dentro de esta carpeta: latexmk -pdf documentacion-sistema.tex
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-noindentfirst]{babel}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype,graphicx,booktabs,array,longtable,ragged2e,setspace}
+\usepackage{csquotes,caption,enumitem,etoolbox}
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{../citas.bib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{suave}{HTML}{F3F3F3}
+\definecolor{linea}{HTML}{444444}
+\hypersetup{hidelinks,pdftitle={Escanea y Entra: documentación del sistema}}
+% Texto en bandera dentro de las tablas.
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+% Títulos de tablas y figuras arriba, número en negritas y título en cursivas (APA).
+\captionsetup{labelfont=bf,textfont=it,labelsep=newline,justification=raggedright,singlelinecheck=false,skip=6pt,position=top}
+\setlength{\LTcapwidth}{\linewidth}
+% Sin sangría después de un título, una tabla, una figura, una nota o una lista.
+\makeatletter
+\newcommand{\sinsangria}{\@afterindentfalse\@afterheading}
+\makeatother
+\AfterEndEnvironment{longtable}{\sinsangria}
+\AfterEndEnvironment{table}{\sinsangria}
+\AfterEndEnvironment{figure}{\sinsangria}
+\AfterEndEnvironment{itemize}{\sinsangria}
+\AfterEndEnvironment{enumerate}{\sinsangria}
+\setlist{leftmargin=*,labelindent=0pt,itemsep=0.2em,topsep=0.4em}
+\newcommand{\tablenote}[1]{\par\smallskip{\noindent\footnotesize\textit{Nota.} #1\par}\medskip\sinsangria}
+\newcommand{\figurenote}[1]{\tablenote{#1}}
+\newif\ifplantel
+\newcommand{\tescha}{\ifplantel TESCHA\else Tecnológico de Estudios Superiores de Chalco (TESCHA)\global\planteltrue\fi}
+% Identificadores del código en monoespaciado, partibles en cualquier guion bajo.
+\newcommand{\cod}[1]{\texttt{#1}}
+\setstretch{1.15}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0.15em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small ESCANEA Y ENTRA}
+\fancyhead[R]{\small Documentación del sistema}
+\fancyfoot[C]{\thepage}
+
+\setcounter{tocdepth}{2}
+
+\begin{document}
+\pagenumbering{gobble}
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\raisebox{-0.5\height}{\includegraphics[height=3cm]{../img/28ani.png}}\hfill
+\raisebox{-0.5\height}{\includegraphics[height=3cm]{../img/logo_isc.jpg}}
+\begin{center}
+\vspace{0.8cm}
+{\large Ingeniería en Sistemas Computacionales\par}
+\vspace{0.3cm}
+{\large Proyecto Integrador (grupo 4751, turno vespertino)\par}
+\vspace{2.1cm}
+{\LARGE\bfseries Escanea y Entra\par}
+\vspace{0.5cm}
+{\Large Documentación técnica del sistema\par}
+\vspace{2.4cm}
+Juan Esteban Anzures Campos\\
+Daniel Arellano Palacios\\
+Ian Alexis Flores Martínez\\
+Miguel Ángel Jurado Delgadillo\\
+Juan Fernando Reyes Arguello\\
+Bryan Uriel Villegas Raymundo\par
+\vfill
+Chalco, Estado de México\\
+14 de diciembre de 2026
+\end{center}
+\end{titlepage}
+\pagenumbering{arabic}
+\tableofcontents
+\clearpage
+
+% ---------------------------------------------------------------------
+\section{Propósito y alcance}
+
+Este documento describe el sistema Escanea y Entra tal como está construido
+al 14 de diciembre de 2026: su arquitectura, las decisiones de diseño, los
+códigos que valida, el modelo de datos, la seguridad, el despliegue, las
+pruebas realizadas y lo que falta. Complementa al protocolo de investigación,
+que plantea el problema y el método, y al plan integral, que organiza las
+actividades. El código fuente, las especificaciones y las pruebas están en el
+repositorio \cod{escanea-y-entra}; aquí se resumen sin repetir el detalle.
+
+El sistema controla el acceso peatonal de los estudiantes del \tescha{}. El
+celular del estudiante muestra un código QR dinámico; un lector en la entrada
+lo valida, la decisión se muestra en pantalla y cada intento queda registrado
+para consultarlo en un panel web. El piloto se plantea en un solo acceso y en
+el turno vespertino.
+
+% ---------------------------------------------------------------------
+\section{Arquitectura}
+
+La Figura~\ref{fig:arquitectura} muestra los componentes y cómo se comunican.
+El servidor central emite y valida los códigos y guarda los intentos en
+PostgreSQL. Los lectores (un celular fijo en modo kiosco o el celular del
+guardia) leen el QR del estudiante. El celular del guardia guarda una copia
+cifrada del padrón para decidir sin red y envía sus lecturas cuando la
+recupera. El panel web es la consulta del personal de vigilancia, de Control
+Escolar y de los profesores.
+
+\begin{figure}[htbp]
+\caption{Componentes del sistema y su comunicación}\label{fig:arquitectura}
+{\centering
+\begin{tikzpicture}[
+  caja/.style={draw=linea,fill=suave,rounded corners=2pt,align=center,
+    font=\small,minimum height=1.1cm,text width=3.3cm},
+  flecha/.style={-{Stealth[length=2mm]},linea},
+  punteada/.style={flecha,dashed},
+  etq/.style={font=\scriptsize,align=center,fill=white,inner sep=1pt}]
+  \node[caja] (cel) {Celular del estudiante\\ QR dinámico};
+  \node[caja,right=2.6cm of cel] (kiosco) {Lector kiosco\\ celular fijo};
+  \node[caja,below=1.2cm of kiosco] (guardia) {Celular del guardia\\ padrón cifrado};
+  \node[caja,right=2.6cm of kiosco] (srv) {Servidor\\ FastAPI};
+  \node[caja,below=1.2cm of srv] (bd) {PostgreSQL\\ padrón e intentos};
+  \node[caja,above=1.2cm of srv] (panel) {Panel web\\ personal y profesores};
+  \node[caja,dashed,above=1.2cm of kiosco] (torn) {Torniquete\\ ESP32 y relé\\ (pospuesto)};
+  \draw[punteada] (cel) -- node[etq,above]{se muestra} (kiosco);
+  \draw[punteada] (cel) |- node[etq,pos=0.75,below]{se muestra} (guardia);
+  \draw[flecha] (kiosco) -- node[etq,above]{valida} (srv);
+  \draw[flecha] (guardia.east) -- node[etq,below,sloped]{sincroniza} (srv.south west);
+  \draw[flecha] (srv) -- (bd);
+  \draw[flecha] (panel) -- (srv);
+  \draw[punteada] (srv.north west) -- node[etq,above,sloped]{orden firmada} (torn.east);
+\end{tikzpicture}\par}
+\figurenote{Las líneas punteadas son lecturas ópticas o componentes pospuestos.
+La llave pública del teléfono se registra en el servidor desde la página del
+estudiante. Elaboración propia a partir de \cod{docs/arquitectura.md}.}
+\end{figure}
+
+La arquitectura sigue cinco principios. Ningún secreto sale del lugar donde se
+creó: la clave maestra se queda en el servidor y la llave privada de cada
+teléfono no se puede exportar. Todo lector usa el mismo contrato HTTP con su
+propio token, así que cambiar el kiosco por otro dispositivo no toca el
+servidor. Cada lector tiene una política de verificación (\cod{qr} o
+\cod{qr+facial}) y cada intento guarda la tecnología con que se decidió. Las
+reglas críticas las garantiza la base de datos: una sola aceptación por
+estudiante y código, e idempotencia por lector y número de lectura. Por
+último, la apertura del torniquete va ligada a un intento aceptado en línea;
+un intento enviado después, sin red, nunca abre.
+
+% ---------------------------------------------------------------------
+\section{Decisiones de diseño}
+
+Las decisiones de arquitectura se registran como documentos breves con su
+contexto, alternativas y consecuencias (Tabla~\ref{tab:decisiones}).
+
+\begin{table}[htbp]
+\caption{Decisiones de arquitectura registradas}\label{tab:decisiones}
+\small\setstretch{1}
+\begin{tabular}{@{}p{1cm}P{4.2cm}P{10.2cm}@{}}
+\toprule
+Núm. & Decisión & Razón y consecuencia \\
+\midrule
+0001 & Python, FastAPI y PostgreSQL & Un solo lenguaje con el experimento facial. Páginas con Jinja2 y HTMX renderizadas en el servidor, ligeras para cargar en menos de 3 s. \\
+0002 & Lector agnóstico, kiosco web como versión 1 & Todo lector usa el mismo contrato; el kiosco no requiere hardware nuevo. \\
+0003 & Código \cod{EYE1} con HMAC-SHA256 & Firma del servidor truncada a 128 bits, con pasos de 15 s al estilo TOTP. Requiere conexión en el celular del estudiante. \\
+0004 & Verificación por factores y política por lector & El QR, el rostro o ambos se configuran por lector sin cambiar el registro de intentos. \\
+0005 & Código \cod{EYE2} firmado en el teléfono & Cada teléfono firma con su llave ECDSA P-256; el servidor guarda solo la pública. Permite validar sin red. \\
+\bottomrule
+\end{tabular}
+\tablenote{Elaboración propia a partir de \cod{docs/decisiones/} del repositorio del sistema.}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Componentes}
+
+\subsection{Servidor}
+El servidor está escrito en Python con FastAPI, SQLAlchemy 2 y Alembic, sobre
+PostgreSQL, y se administra con uv. Expone cuatro grupos de rutas: las del
+estudiante, las de los lectores, las del panel y las del profesor. La lógica de
+verificación está separada de las rutas, de modo que el servidor y el celular
+del guardia aplican las mismas reglas en el mismo orden.
+
+\subsection{Página del estudiante}
+Es una aplicación web instalable (PWA). El estudiante activa su cuenta, acepta
+el aviso de privacidad y ve su código, que se redibuja cada 15 segundos con una
+cuenta regresiva. Al iniciar sesión, el teléfono crea una llave no exportable y
+registra la pública; cada estudiante puede tener hasta tres teléfonos y quitar
+los que ya no use. Con la llave registrada, la página abre y firma su código
+aunque no haya red.
+
+\subsection{Lectores}
+Hay cuatro tipos de lector registrados en la base: \cod{kiosco\_web},
+\cod{celular\_guardia}, \cod{laptop} y \cod{esp32cam}. El kiosco es un celular
+fijo con la página \cod{/lector}: lee el QR, lo envía al servidor y muestra
+verde o rojo con el motivo. Si pierde la red muestra «Sin conexión: revisión
+manual» en menos de 5 segundos y guarda las lecturas para enviarlas después.
+El celular del guardia, en cambio, decide por sí mismo con su copia del padrón
+(Sección~\ref{sec:sinred}) y permite el registro manual por matrícula y la
+confirmación de credenciales impresas. El lector ESP32-CAM está propuesto con
+el mismo contrato.
+
+\subsection{Panel web}
+El panel es para el personal, con tres roles en escala (vigilancia, Control
+Escolar y administración) y un rol aparte para profesores. Incluye los
+ingresos del día, los ingresos por franja horaria, los rechazos y su motivo,
+los estudiantes sin ingresos, la revisión de las lecturas hechas sin red, el
+padrón (altas, bajas, importación por CSV, renovación del secreto e impresión
+de credenciales), los teléfonos registrados, los lectores y la exportación de
+intentos. Cada acción del personal queda en una bitácora.
+
+\subsection{Credencial impresa}
+Para quien no trae celular o se quedó sin batería, Control Escolar imprime una
+tarjeta con nombre, matrícula y un QR estático \cod{EYE3} firmado por el
+servidor. Solo la acepta el celular del guardia, que muestra el nombre y pide
+confirmar que es la persona; el kiosco la remite al guardia. Renovar el
+secreto del estudiante invalida las credenciales anteriores.
+
+\subsection{Pase de lista}
+Control Escolar carga cursos, horarios e inscripciones con tres archivos CSV.
+El profesor abre el pase de lista en su celular, descarga un padrón cifrado con
+solo sus alumnos y escanea el mismo QR de la entrada. Cada marca es presente,
+retardo o falta según las tolerancias que el profesor fija para su curso; al
+cerrar la sesión, quienes no se registraron quedan con falta. Las marcas no se
+editan: una corrección es una marca nueva que apunta a la anterior.
+
+\subsection{Torniquete}
+El diseño prevé un ESP32 con un relé que abre solo ante una orden firmada por
+el servidor y ligada a un intento aceptado \parencite{espressif2025esp32}. Este
+componente está pospuesto: el piloto decide en el celular y la persona pasa
+con la indicación del guardia.
+
+% ---------------------------------------------------------------------
+\section{Códigos y validación}
+
+El sistema reconoce tres formatos de código (Tabla~\ref{tab:codigos}). Todos
+caben en un QR pequeño para leerse rápido \parencite{densowave2025qr,isoiec180042015}.
+
+\begin{table}[htbp]
+\caption{Formatos de código que valida el sistema}\label{tab:codigos}
+\small\setstretch{1}
+\begin{tabular}{@{}P{1.4cm}P{4.5cm}P{3.2cm}P{6.1cm}@{}}
+\toprule
+Formato & Contenido & Quién firma & Validez \\
+\midrule
+\cod{EYE1} & Identificador, paso y firma & Servidor, HMAC-SHA256 truncado a 128 bits & Paso de 15 s; la página necesita red para pedirlo. \\
+\cod{EYE2} & Estudiante, teléfono, hora y firma & Teléfono, ECDSA P-256 & Hora a ±120 s de la del verificador; se valida sin red. \\
+\cod{EYE3} & Estudiante, versión del secreto y firma & Servidor & Estático; vale hasta que se renueva el secreto. Solo con el guardia. \\
+\bottomrule
+\end{tabular}
+\tablenote{HMAC sigue a \textcite{krawczyk1997hmac} y el paso de tiempo a
+\textcite{mraihi2011totp}. Elaboración propia a partir del código del servidor.}
+\end{table}
+
+La verificación sigue siempre el mismo orden: formato, firma, vigencia,
+estudiante activo, teléfono no dado de baja y código no reutilizado. En
+\cod{EYE2} el paso se calcula como la hora dividida entre 15, de modo que el
+mismo índice único de la base detecta un código repetido. Cada rechazo tiene un
+motivo y un mensaje fijo para la pantalla (Tabla~\ref{tab:motivos}).
+
+\begin{table}[htbp]
+\caption{Motivos de rechazo y mensaje que ve la persona}\label{tab:motivos}
+\small\setstretch{1}
+\begin{tabular}{@{}P{5cm}P{10.4cm}@{}}
+\toprule
+Motivo & Mensaje en pantalla \\
+\midrule
+\cod{formato\_invalido}, \cod{firma\_invalida} & Código inválido \\
+\cod{vencido} & Código vencido (en \cod{EYE2}: revisa la hora de tu celular) \\
+\cod{estudiante\_inactivo} & Estudiante no habilitado \\
+\cod{reutilizado} & Código ya utilizado \\
+\cod{telefono\_revocado} & Teléfono dado de baja \\
+\cod{matricula\_no\_encontrada} & Matrícula no encontrada \\
+\cod{requiere\_guardia} & Credencial impresa: pasa con el guardia \\
+\cod{rostro\_no\_coincide} & El rostro no coincide con el titular \\
+\cod{rechaza\_vida} & Muestra tu cara, no una foto \\
+\cod{falta\_rostro} & No se ve el rostro: acércate a la cámara \\
+\bottomrule
+\end{tabular}
+\tablenote{Elaboración propia a partir de \cod{servidor/app/dominio/verificacion.py}.}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Validación sin conexión}\label{sec:sinred}
+
+La entrada nunca espera a la red. El celular del guardia descarga el padrón
+mínimo (matrícula, nombre, estado y llaves públicas) y después solo los
+cambios. Lo guarda cifrado con AES-GCM y una llave derivada de su PIN, de modo
+que sin el PIN no se abre. Sin servidor, valida el \cod{EYE2} con las mismas
+reglas que el servidor, usando su hora corregida con el último desfase medido;
+una segunda lectura del mismo estudiante en menos de 2 minutos aparece como
+«Ya registrado».
+
+Cuando vuelve la red, el celular envía sus lecturas como diferidas, junto con
+la decisión que tomó. El servidor las verifica de nuevo, guarda las dos
+decisiones y marca dos casos para revisión: \cod{anomalia}, cuando otro
+celular de guardia dejó pasar al mismo estudiante con el mismo código o en
+menos de 2 minutos, y \cod{revisar\_hora}, cuando la lectura llegó sin la hora
+del servidor sincronizada. Si el servidor responde que el lector fue dado de
+baja, el celular borra el padrón y su token.
+
+% ---------------------------------------------------------------------
+\section{Modelo de datos}
+
+La base tiene quince tablas (Tabla~\ref{tab:modelo}). La tabla de intentos es
+el centro del sistema: guarda cada lectura, aceptada o rechazada, con su
+lector, el estudiante, el paso del código, la tecnología, la decisión y su
+motivo, si la orden de abrir se dio, si llegó diferida, la decisión local del
+celular, el origen (QR, manual o credencial), las marcas de anomalía y de hora
+por revisar y la similitud facial cuando aplica.
+
+\begin{table}[htbp]
+\caption{Tablas de la base de datos}\label{tab:modelo}
+\small\setstretch{1}
+\begin{tabular}{@{}P{5.2cm}P{10.2cm}@{}}
+\toprule
+Tabla & Qué guarda \\
+\midrule
+\cod{estudiantes} & Padrón: matrícula, nombre, apellidos, estado y versión del secreto. \\
+\cod{activaciones} & Códigos de activación de la cuenta del estudiante. \\
+\cod{telefonos} & Llaves públicas de los teléfonos de cada estudiante (hasta 3). \\
+\cod{lectores} & Lectores emparejados, su tipo, su política y su token. \\
+\cod{intentos} & Cada lectura con su decisión, motivo y origen. \\
+\cod{usuarios} & Personal y profesores con su rol. \\
+\cod{bitacora} & Acciones del personal sobre el padrón, los lectores y los rostros. \\
+\cod{cursos}, \cod{horarios}, \cod{inscripciones} & Datos del pase de lista cargados por CSV. \\
+\cod{sesiones\_clase}, \cod{asistencias} & Sesiones de clase y marcas de asistencia. \\
+\cod{marcas\_fuera\_de\_lista} & Marcas de alumnos no inscritos, pendientes de revisión. \\
+\cod{consentimientos\_biometricos} & Folio del consentimiento firmado para el rostro. \\
+\cod{plantillas\_faciales} & Vectores del rostro por motor; nunca la imagen. \\
+\bottomrule
+\end{tabular}
+\tablenote{Elaboración propia a partir de \cod{servidor/app/modelos.py}.}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Reconocimiento facial}
+
+El rostro es un segundo factor opcional (política \cod{qr+facial}) para
+evitar que un estudiante preste su celular. Solo funciona con red y con
+consentimiento: Control Escolar registra el folio del formato firmado y toma
+cinco capturas en la ficha del estudiante. El servidor guarda solo la plantilla
+de cada motor instalado, nunca la foto, y la borra al revocar el
+consentimiento o dar de baja al estudiante. Al validar, compara uno a uno con
+la plantilla del estudiante del código, después de una prueba de vida pasiva.
+
+La calibración del 9 de diciembre de 2026, con tres voluntarios y 134
+capturas, dio los resultados de la Tabla~\ref{tab:facial}. Ninguno de los tres
+motores rechazó a un titular ni aceptó a un impostor en su umbral inicial. Se
+eligió SFace con umbral 0.363 porque separa bien, es el más rápido y su
+licencia es permisiva; los modelos de InsightFace tienen más margen, pero su
+licencia es solo para investigación no comercial. La prueba de vida quedó con
+MiniFASNet en 0.9.
+
+\begin{table}[htbp]
+\caption{Calibración de los motores faciales (9 de diciembre de 2026)}\label{tab:facial}
+\small\setstretch{1}
+\begin{tabular}{@{}P{2.6cm}rrrr@{}}
+\toprule
+Motor & Titular mín. & Impostor máx. & Umbral & Tiempo (ms) \\
+\midrule
+SFace (elegido) & 0.420 & 0.301 & 0.363 & 30 \\
+\cod{buffalo\_s} & 0.451 & 0.204 & 0.400 & 42 \\
+\cod{buffalo\_l} & 0.488 & 0.238 & 0.400 & 262 \\
+\bottomrule
+\end{tabular}
+\tablenote{Similitud coseno; tiempos medidos en la laptop. Muestra de tres
+voluntarios, dos de ellos sin luz baja ni foto impresa. Elaboración propia a
+partir de \cod{docs/trazabilidad.md}.}
+\end{table}
+
+La prueba de vida pasiva no basta contra una foto: frente a 43 fotos,
+MiniFASNet rechazó al 1.3~\% de las caras reales y aceptó al 11.6~\% de las
+fotos. Por eso el rostro apoya al guardia y no sustituye su revisión. El 10 de
+diciembre se probó en el sistema completo con un celular Android: el
+enrolamiento guardó tres plantillas y ninguna imagen, la credencial impresa
+con red pidió el rostro y aceptó con similitud 0.673, y sin cara frente a la
+cámara rechazó con \cod{falta\_rostro}.
+
+Como mejora, se experimenta con vida por profundidad: dos celulares fijos,
+calibrados con un tablero ChArUco, miden el relieve de la cara. Con un
+voluntario, la cara real mostró de 33 a 46~mm de relieve y una foto impresa de
+1 a 4~mm. El experimento queda fuera del piloto hasta probarlo con más
+personas y con fotos en pantalla.
+
+% ---------------------------------------------------------------------
+\section{Seguridad y datos personales}
+
+El sistema guarda solo matrícula, nombre, apellidos y los intentos de cada
+estudiante; los datos biométricos del experimento nunca se suben al
+repositorio, y en el sistema solo se guardan vectores con consentimiento. El
+aviso de privacidad, el formato de consentimiento y la evaluación de impacto
+del facial siguen la ley general de protección de datos personales en
+posesión de sujetos obligados y la ley estatal
+\parencite{lgpdppso2025,edomex2017datos}; el aviso aún lleva la marca de
+borrador hasta revisarlo con Control Escolar.
+
+Las páginas del estudiante tienen protección contra falsificación de
+peticiones (CSRF) y un límite de intentos fallidos por ruta y dirección IP.
+Cada lector se autentica con su propio token y puede darse de baja desde el
+panel. La clave maestra vive fuera del repositorio. El padrón del celular del
+guardia y las lecturas en espera se guardan cifrados.
+
+% ---------------------------------------------------------------------
+\section{Despliegue}
+
+El despliegue previsto para el piloto es una Raspberry Pi 4 con la base en un
+SSD, que arranca sola tras un corte de luz. Se llega a ella con un solo nombre
+y un certificado de Let's Encrypt por tres caminos: desde internet por un
+túnel de Cloudflare, sin puertos abiertos; desde una VPN propia (Headscale);
+y, de forma opcional, por un Wi-Fi propio de la Pi en la entrada. La
+administración por SSH solo se permite desde la VPN y el respaldo es diario.
+La entrada no depende de la Pi, porque los celulares de los guardias validan
+solos. Los archivos de configuración están listos, pero la instalación en la
+Pi está pospuesta; las pruebas se han hecho con el servidor en una laptop
+expuesta por el túnel.
+
+% ---------------------------------------------------------------------
+\section{Pruebas}
+
+El servidor tiene 387 pruebas automáticas que corren contra PostgreSQL real,
+además de pruebas en JavaScript para la lógica del kiosco, el celular del
+guardia, la credencial y el pase de lista. Cada criterio de aceptación se
+enlaza con su especificación y su prueba en una matriz de trazabilidad. La
+Tabla~\ref{tab:manuales} resume las pruebas manuales hechas hasta ahora.
+
+\begin{longtable}{@{}P{3.6cm}P{2.2cm}P{7.4cm}P{2cm}@{}}
+\caption{Pruebas manuales realizadas}\label{tab:manuales}\\
+\toprule
+Prueba & Fecha & Resultado & Estado \\
+\midrule
+\endfirsthead
+\caption[]{Pruebas manuales realizadas (continuación)}\\
+\toprule
+Prueba & Fecha & Resultado & Estado \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Carga de la página del estudiante (CP-13) & 6 dic. 2026 & Celular de gama media por 4G y VPN: 11 cargas, mediana 1.40~s, peor 1.86~s (meta: menos de 3~s). & Cumple \\
+Luz, brillo y distancia (CP-03) & 6 dic. 2026 & Preliminar con un celular: 48 de 120 lecturas (40~\%). Con brillo al máximo no lee a 25~cm; a 40~cm no lee la cámara usada; falta luz alta. & No cumple (preliminar) \\
+Uso del panel sin ayuda (CP-15) & 6 dic. 2026 & Preliminar con tres estudiantes ajenos al proyecto: 2 de 3 tareas completas por todos; lo más difícil fue poner los filtros. & No cumple (preliminar) \\
+Kiosco sin conexión & 6 dic. 2026 & Mostró «Sin conexión» y nunca verde; tres lecturas en cola llegaron después, diferidas, en orden y sin abrir. & Cumple \\
+Clase simulada sin red (prueba 13) & 8 dic. 2026 & Seis alumnos; QR y credencial aceptados sin red, retardos y faltas correctos, cola completa sin duplicados al volver la red. Se corrigió la pérdida de marcas con dos ventanas abiertas. & Cumple \\
+Credencial impresa (prueba 14) & 8 dic. 2026 & Con y sin red, confirmar y rechazar; la credencial renovada deja de valer. Se corrigió una entrada repetida con el gesto de atrás. & Cumple \\
+Facial en el sistema & 10 dic. 2026 & Enrolamiento sin imágenes guardadas; acepta al titular con similitud 0.673 y rechaza sin rostro. & Cumple \\
+\end{longtable}
+\tablenote{CP: caso de prueba del plan de calidad. Elaboración propia a partir
+de los archivos \cod{docs/trazabilidad.md} y
+\cod{docs/pruebas-manuales.md} del repositorio del sistema.}
+
+% ---------------------------------------------------------------------
+\section{Estado y pendientes}
+
+La Tabla~\ref{tab:estado} resume el estado de cada parte del sistema.
+
+\begin{longtable}{@{}P{3.8cm}P{2.8cm}P{8.6cm}@{}}
+\caption{Estado de los componentes al 14 de diciembre de 2026}\label{tab:estado}\\
+\toprule
+Componente & Estado & Pendiente \\
+\midrule
+\endfirsthead
+\caption[]{Estado de los componentes al 14 de diciembre de 2026 (continuación)}\\
+\toprule
+Componente & Estado & Pendiente \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Servidor & Implementado & --- \\
+Seguridad del estudiante & Implementada & --- \\
+Página del estudiante & Implementada & Revisar el aviso de privacidad con Control Escolar. \\
+Lector kiosco & Implementado & Matriz completa de luz, brillo y distancia con cuatro celulares. \\
+Validación sin conexión & Implementada & Turno simulado con unos 20 voluntarios y dos celulares de guardia. \\
+Panel web & Implementado & Prueba con una persona de vigilancia y medición en la Pi. \\
+Credencial impresa & Probada & --- \\
+Pase de lista & Probado & --- \\
+Reconocimiento facial & Calibrado y probado & Autorización de Control Escolar; más voluntarios; tiempos en la Pi. \\
+Vida por profundidad & Experimento & Más voluntarios, fotos en pantalla y curva de decisión. \\
+Servidor en la Raspberry Pi & Pospuesto & Instalar y probar arranque, túnel, VPN, hora sin internet y tráfico cifrado. \\
+Torniquete & Pospuesto & Construir el ESP32 con relé y las órdenes firmadas. \\
+Lector ESP32-CAM & Propuesto & --- \\
+Diseño de interfaces & Propuesto & Prueba de usabilidad con cinco estudiantes y un guardia. \\
+\end{longtable}
+\tablenote{Elaboración propia a partir del \cod{README.md} del repositorio del sistema.}
+
+% ---------------------------------------------------------------------
+\section{Relación con el protocolo}
+
+El sistema responde a los objetivos técnicos del protocolo: la arquitectura
+con lector, servidor, base de datos y panel; la generación y validación de
+códigos QR dinámicos firmados con HMAC, con rechazo de códigos vencidos,
+repetidos o alterados; y el registro y consulta de ingresos. Durante el
+desarrollo cambió en cuatro puntos que el protocolo todavía no refleja:
+
+\begin{itemize}
+\item Además del código firmado por el servidor con HMAC, existe el
+  \cod{EYE2}, firmado en el teléfono del estudiante, para validar sin red.
+\item En el piloto el lector principal es el celular del guardia, que decide
+  sin consultar al servidor; el kiosco queda como alternativa.
+\item El torniquete, que forma parte del objetivo de construir el prototipo,
+  está pospuesto.
+\item El reconocimiento facial dejó de ser solo una prueba de banco y funciona
+  como segundo factor, pendiente de autorización.
+\end{itemize}
+
+Ninguno de estos cambios altera la pregunta de investigación ni sus
+variables: el tiempo de validación y la longitud de la fila se miden igual,
+sea cual sea el lector. Sí conviene actualizar el marco teórico y los
+objetivos específicos antes de la entrega final, o declarar los cambios como
+ajustes del prototipo durante el desarrollo.
+
+\clearpage
+\printbibliography[title={Referencias}]
+
+\end{document}

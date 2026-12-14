@@ -46,6 +46,7 @@ condicional (`\soloprotocolo`, `\solometodo`, …) definida en su archivo raíz.
 | `cronograma.pdf` | `cronograma.tex` | `latexmk -pdf cronograma.tex` | Cronograma y presupuesto (4,100 pesos) | Fechas de campo por confirmar |
 | Plan integral | `documentacion-integral/plan-integral.tex` | ver su `README.md` | Alcance, arquitectura, PERT, riesgos (v1.4, corte 13 nov) | Versión 1.4 |
 | PERT y COCOMO | `documentacion-integral/pert-ruta-critica.tex` | ver su `README.md` | 23 actividades, ruta crítica, COCOMO básico e intermedio | Componentes QR estimados por confirmar |
+| Documentación del sistema | `documentacion-sistema/documentacion-sistema.tex` | ver su `README.md` | Arquitectura, códigos, datos, facial, seguridad, pruebas y estado | 14 de diciembre |
 | `Niza/Avance Niza.pdf` | `Niza/avance-niza.tex` | `cd Niza && latexmk -pdf avance-niza.tex` | Avance de Gestión de Proyectos | Alineado con la pregunta del protocolo |
 
 El protocolo necesita Arial instalada o visible para LuaLaTeX (`OSFONTDIR`); los demás documentos
@@ -54,7 +55,9 @@ usan pdfLaTeX con TeX Gyre Heros. Solo `trabajo.tex` se compila solo con el hook
 ## Estado del sistema
 
 Resumen del repositorio `escanea-y-entra` (último cambio: 10 de diciembre de 2026). Ahí están el
-detalle, las especificaciones OpenSpec y las pruebas.
+detalle, las especificaciones OpenSpec y las pruebas. La versión completa, con arquitectura,
+modelo de datos y resultados de las pruebas, está en
+[`documentacion-sistema/`](documentacion-sistema/README.md).
 
 | Parte | Qué hace | Estado |
 |---|---|---|
@@ -114,6 +117,7 @@ secciones/               una sección por archivo (00-introduccion … 17-cronog
 apendices/               Apéndices A (encuesta) a G (consentimiento)
 tablas/                  tablas retiradas, guardadas como módulos (ver tablas/README.md)
 documentacion-integral/  plan integral, PERT, COCOMO y sus scripts
+documentacion-sistema/   documentación técnica del sistema construido
 Niza/                    Gestión de Proyectos de Software (ver Niza/README.md)
 evidencias/              CSV, código y capturas del facial con su procedencia
 scripts/                 búsqueda en OpenAlex y resúmenes del facial
