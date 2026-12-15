@@ -48,6 +48,7 @@ condicional (`\soloprotocolo`, `\solometodo`, …) definida en su archivo raíz.
 | PERT y COCOMO | `documentacion-integral/pert-ruta-critica.tex` | ver su `README.md` | 23 actividades, ruta crítica, COCOMO básico e intermedio | Componentes QR estimados por confirmar |
 | Documentación del sistema | `documentacion-sistema/documentacion-sistema.tex` | ver su `README.md` | Arquitectura, códigos, datos, facial, seguridad, pruebas y estado | 14 de diciembre |
 | `Niza/Avance Niza.pdf` | `Niza/avance-niza.tex` | `cd Niza && latexmk -pdf avance-niza.tex` | Avance de Gestión de Proyectos | Alineado con la pregunta del protocolo |
+| Documento completo | `documento-completo/documento-completo.tex` | ver su `README.md` | Todo junto: investigación, gestión, sistema y base de datos (191 páginas) | 14 de diciembre |
 
 El protocolo necesita Arial instalada o visible para LuaLaTeX (`OSFONTDIR`); los demás documentos
 usan pdfLaTeX con TeX Gyre Heros. Solo `trabajo.tex` se compila solo con el hook de Claude Code.
@@ -118,6 +119,7 @@ apendices/               Apéndices A (encuesta) a G (consentimiento)
 tablas/                  tablas retiradas, guardadas como módulos (ver tablas/README.md)
 documentacion-integral/  plan integral, PERT, COCOMO y sus scripts
 documentacion-sistema/   documentación técnica del sistema construido
+documento-completo/      todo el proyecto en un PDF, con la base de datos (generar.py)
 Niza/                    Gestión de Proyectos de Software (ver Niza/README.md)
 evidencias/              CSV, código y capturas del facial con su procedencia
 scripts/                 búsqueda en OpenAlex y resúmenes del facial

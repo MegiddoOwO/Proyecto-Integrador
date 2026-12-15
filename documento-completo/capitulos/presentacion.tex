@@ -1,0 +1,51 @@
+% Presentación del documento completo.
+Este documento reúne en un solo lugar todo lo que el proyecto Escanea y Entra
+ha producido hasta el 14 de diciembre de 2026: la investigación, la gestión, el
+sistema construido y el diseño de su base de datos. Antes estaba repartido en
+una docena de PDF entregados en distintas materias y en dos repositorios; aquí
+se conserva cada texto como se entregó o se documentó, sin resumirlo, y se
+ordena de lo general a lo particular.
+
+\section{Qué es el proyecto}
+Escanea y Entra es un prototipo de control de acceso peatonal para el \tescha{}.
+El celular del estudiante muestra un código QR dinámico firmado; el celular del
+guardia o un lector fijo lo valida, incluso sin internet, y cada intento queda
+registrado para consultarlo en un panel web. La investigación pregunta cómo
+cambian el tiempo de validación y la longitud de la fila en un acceso piloto
+del turno vespertino cuando se usa el prototipo.
+
+\section{Cómo está organizado}
+\begin{description}[leftmargin=0pt,style=nextline]
+\item[Parte I. Investigación] El protocolo completo en el orden de la lista
+  de cotejo de Taller de Investigación I: antecedentes, planteamiento del
+  problema, objetivos, justificación, marco teórico, hipótesis, bosquejo del
+  método, cronograma y presupuesto. Le sigue el informe de avances del 13 de
+  octubre, con la prueba de banco del reconocimiento facial.
+\item[Parte II. Gestión del proyecto] El avance de Gestión de Proyectos de
+  Software, el plan integral (versión 1.4) y el método PERT con la ruta
+  crítica y la estimación COCOMO.
+\item[Parte III. Sistema] La documentación técnica del sistema construido,
+  con el recorrido del desarrollo, las capturas de la interfaz, la
+  arquitectura, las pruebas y la migración poscuántica que sigue, más las
+  decisiones de arquitectura registradas.
+\item[Parte IV. Base de datos] Cómo se desarrolló la base de datos: la
+  propuesta de 61 tablas orientada a la deserción, el modelo de 15 tablas que
+  hoy usa el servidor, la relación entre ambos y el diccionario de datos
+  completo de cada uno.
+\item[Parte V. Anexos] Los Apéndices A a G del protocolo (instrumentos,
+  plan de acción, pruebas de banco, requisitos legales y consentimiento), el
+  glosario del sistema y las reglas del TESCHA que usa el pase de lista.
+\end{description}
+Las referencias de todas las partes están juntas al final.
+
+\section{Fuentes y vigencia}
+Cada capítulo indica de dónde sale. Los textos de la investigación y la
+gestión se cargan directamente de sus archivos en este repositorio, así que
+cualquier corrección en ellos aparece aquí al volver a compilar. La
+documentación del sistema, el plan integral y el PERT se incorporan con el
+script \cod{documento-completo/generar.py}, que también convierte a LaTeX la
+propuesta de base de datos (una copia del documento de Google del 20 de
+noviembre de 2026) y lee el modelo de datos directamente del código del
+servidor. Las cifras de cada documento corresponden a su fecha de corte, que
+se indica al inicio de cada uno: el plan integral al 13 de noviembre, el PERT
+al 27 de noviembre y el sistema al 14 de diciembre de 2026.

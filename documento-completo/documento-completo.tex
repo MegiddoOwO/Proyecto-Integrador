@@ -1,0 +1,303 @@
+% Documento completo de Escanea y Entra: investigación, gestión, sistema y base
+% de datos en un solo PDF, al 14 de diciembre de 2026.
+%
+% Se compila dentro de esta carpeta, después de generar las partes:
+%   python3 generar.py
+%   latexmk -lualatex documento-completo.tex
+%
+% Los textos de la investigación y de Gestión de Proyectos se cargan de sus
+% archivos originales; las partes/ las produce generar.py.
+\documentclass[11pt,letterpaper,oneside,openany]{report}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Heros}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[spanish,es-tabla,es-noindentfirst,es-noquoting]{babel}
+\usepackage{microtype,graphicx,booktabs,array,longtable,ragged2e,setspace,float,pdflscape,placeins}
+\usepackage{csquotes,caption,enumitem,etoolbox,titlesec}
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{../citas.bib}
+\addbibresource{../documentacion-integral/fuentes.bib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,patterns}
+\usepackage{listings,xcolor,fancyhdr}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Escanea y Entra: documento completo},
+  pdfauthor={Anzures, Arellano, Flores, Jurado, Reyes y Villegas}}
+
+% Rutas: los textos originales se escribieron para compilarse desde la raíz,
+% desde documentacion-integral/, desde Niza/ o desde documentacion-sistema/.
+\makeatletter
+\def\input@path{{../}{../documentacion-integral/}{../Niza/}}
+\makeatother
+\graphicspath{{../}{../documentacion-integral/}{../documentacion-sistema/}{../Niza/}}
+
+% Colores de los documentos reunidos.
+\definecolor{azul}{HTML}{444444}
+\definecolor{critico}{HTML}{A43F35}
+\definecolor{suave}{HTML}{F3F3F3}
+\definecolor{linea}{HTML}{444444}
+\definecolor{fasePlan}{RGB}{47,93,168}
+\definecolor{faseDiag}{RGB}{23,116,76}
+\definecolor{faseDes}{RGB}{184,102,26}
+\definecolor{fasePru}{RGB}{107,79,179}
+\definecolor{faseCie}{RGB}{19,33,46}
+\definecolor{parte}{HTML}{2F5DA8}
+
+% ---------------------------------------------------------------------------
+% Formato común: títulos de tablas y figuras arriba (APA), notas debajo.
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\JustifyingParindent}{0pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\captionsetup{labelfont=bf,textfont=it,labelsep=newline,justification=raggedright,
+  singlelinecheck=false,skip=6pt,position=top}
+\setlength{\LTcapwidth}{\linewidth}
+% Páginas de solo figuras o tablas: arriba, no centradas.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\newcommand{\sinsangria}{\@afterindentfalse\@afterheading}
+\makeatother
+% El plan integral y el PERT ponen el título de sus tablas largas con
+% \captionof; ahí longtable cuenta la tabla dos veces y se descuenta una.
+\newif\iftitulosaparte
+\AfterEndEnvironment{longtable}{\iftitulosaparte\addtocounter{table}{-1}\fi\sinsangria}
+\AfterEndEnvironment{table}{\sinsangria}
+\AfterEndEnvironment{figure}{\sinsangria}
+\AfterEndEnvironment{center}{\sinsangria}
+\AfterEndEnvironment{itemize}{\sinsangria}
+\AfterEndEnvironment{enumerate}{\sinsangria}
+\AfterEndEnvironment{quote}{\sinsangria}
+\setlist{leftmargin=*,labelindent=0pt,itemsep=0.2em,topsep=0.4em}
+\newcommand{\tablenote}[1]{\par\smallskip{\noindent\footnotesize\textit{Nota.} #1\par}\medskip\sinsangria}
+\newcommand{\figurenote}[1]{\tablenote{#1}}
+% Identificadores del código en monoespaciado, partibles en cada guion bajo.
+\newcommand{\codguion}{\textunderscore\allowbreak}
+\newcommand{\cod}[1]{\texorpdfstring{{\ttfamily\let\_\codguion #1}}{#1}}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{suave},frame=single,
+  rulecolor=\color{gray!30},breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,extendedchars=true}
+
+% El plantel se nombra completo la primera vez en cada capítulo.
+\newif\ifplantel
+\newcommand{\tescha}{\ifplantel TESCHA\else Tecnológico de Estudios Superiores de Chalco (TESCHA)\global\planteltrue\fi}
+
+% Macros de la investigación (trabajo.tex).
+\newcommand{\op}{\framebox[0.8em]{\rule{0pt}{0.55em}}\,}
+\newcommand{\linea}[1][4cm]{\rule{#1}{0.4pt}}
+\newcommand{\letraformato}{\small}
+\newcommand{\apendiceindice}[2]{}
+\newenvironment{tablacotejo}[7]{%
+  \def\notatablacotejo{\tablenote{#7}}%
+  \setlength{\tabcolsep}{#2}%
+  \small\setstretch{1}%
+  \begin{longtable}{#5}
+    \caption{#3}\label{#4}\\
+    \toprule #6\\ \midrule
+    \endfirsthead
+    \caption[]{#3 (continuación)}\\
+    \toprule #6\\ \midrule
+    \endhead
+    \midrule \endfoot
+    \bottomrule \endlastfoot
+}{\end{longtable}\begin{samepage}\notatablacotejo\end{samepage}}
+
+% Macros del plan integral y del PERT.
+\newcommand{\pagina}[1]{\clearpage\section{#1}}
+\makeatletter\newcommand{\filas}[1]{\@@input #1 }\makeatother
+\newcommand{\cab}[2]{\parbox[b]{#1}{\centering #2}}
+\newcommand{\titulotabla}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}%
+  \captionof{table}{#1}\label{#2}\end{minipage}\par\nopagebreak}
+\input{../documentacion-integral/cocomo/cifras.tex}
+
+% Macros de la documentación del sistema.
+\newcommand{\pantalla}[2]{\begin{minipage}[t]{0.235\linewidth}\centering
+  \includegraphics[width=\linewidth]{capturas/#1.jpg}\par\smallskip{\footnotesize #2}\end{minipage}}
+\newcommand{\captura}[2]{\begin{minipage}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth]{capturas/#1.jpg}\par\smallskip{\footnotesize #2}\end{minipage}}
+
+% Etiquetas con prefijo para textos que se escribieron por separado y repiten
+% nombres de etiqueta (por ejemplo, fig:gantt en el protocolo y en Gestión).
+\AtBeginDocument{\let\labelsinprefijo\label \let\refsinprefijo\ref}
+\newcommand{\conprefijo}[1]{%
+  \protected\def\label##1{\labelsinprefijo{#1##1}}%
+  \protected\def\ref##1{\refsinprefijo{#1##1}}}
+\newcommand{\sinprefijo}{\let\label\labelsinprefijo \let\ref\refsinprefijo}
+
+% ---------------------------------------------------------------------------
+% Partes, capítulos y página.
+\setstretch{1.15}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0.15em}
+\titleformat{\part}[display]{\filcenter\Huge\bfseries\color{parte}}
+  {\large\MakeUppercase{\partname}~\thepart}{0.6em}{}
+\titleformat{\chapter}[display]{\bfseries\LARGE}{\large\color{parte}\chaptertitlename~\thechapter}{0.3em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.4em}
+\titleformat{\section}{\bfseries\Large}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize}{\thesubsubsection}{0.8em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\makeatletter\renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.9em}}\makeatother
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small ESCANEA Y ENTRA}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{horizontal}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Inicio de cada documento reunido: título, origen y fecha de corte.
+\newcommand{\documento}[3]{%
+  \chapter{#1}\global\plantelfalse
+  {\small\noindent\textit{#2. #3}\par}\medskip\sinsangria}
+
+\begin{document}
+\pagenumbering{roman}
+\begin{titlepage}
+\noindent\raisebox{-0.5\height}{\includegraphics[height=3cm]{img/28ani.png}}\hfill
+\raisebox{-0.5\height}{\includegraphics[height=3cm]{img/logo_isc.jpg}}
+\begin{center}
+\vspace{0.6cm}
+{\large Tecnológico de Estudios Superiores de Chalco\par}
+{\large Ingeniería en Sistemas Computacionales\par}
+\vspace{2.2cm}
+{\Huge\bfseries Escanea y Entra\par}
+\vspace{0.5cm}
+{\Large Documento completo del proyecto\par}
+\vspace{0.3cm}
+{\normalsize Investigación, gestión, sistema y base de datos\par}
+\vspace{2.2cm}
+Juan Esteban Anzures Campos\\
+Daniel Arellano Palacios\\
+Ian Alexis Flores Martínez\\
+Miguel Ángel Jurado Delgadillo\\
+Juan Fernando Reyes Arguello\\
+Bryan Uriel Villegas Raymundo
+\vfill
+Proyecto Integrador (grupo 4751, turno vespertino)\\
+Chalco, Estado de México, 14 de diciembre de 2026
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Presentación}\global\plantelfalse
+\input{capitulos/presentacion}
+
+% ===========================================================================
+\part{Investigación}
+
+\documento{Protocolo de investigación}{Taller de Investigación I, Dra.\ en C.\ C.\ Giselle Nayeli Morales Rosales}{Entregado el 30 de noviembre de 2026; fuente: \cod{secciones/} y \cod{protocolo.tex}}
+\input{secciones/11-antecedentes}
+\input{secciones/03-problema}
+\input{secciones/06-objetivos}
+\input{secciones/13-justificacion-objetivos}
+\input{secciones/14-marco-teorico}
+\input{secciones/15-hipotesis}
+\input{secciones/16-bosquejo-metodo}
+\input{secciones/17-cronograma-presupuesto}
+\FloatBarrier
+
+\documento{Informe de avances}{Avances del proyecto, Omar Hetzael López Almonte}{Entregado el 13 de octubre de 2026; fuente: \cod{secciones/09-avances.tex}}
+\conprefijo{av-}
+\input{secciones/09-avances}
+\sinprefijo
+\FloatBarrier
+
+% ===========================================================================
+\part{Gestión del proyecto}
+
+\documento{Avance de Gestión de Proyectos de Software}{Gestión de Proyectos de Software, Niza Lucero Alpízar Martínez}{Entregado el 9 de octubre de 2026; fuente: \cod{Niza/gestion/}}
+\conprefijo{niza-}
+\input{gestion/00-introduccion}
+\input{gestion/01-problema}
+\input{gestion/02-iniciacion}
+\input{gestion/03-objetivos}
+\input{gestion/04-solucion}
+\input{gestion/05-alcance}
+\input{gestion/06-planificacion}
+\input{gestion/07-equipo}
+\input{gestion/08-calidad}
+\input{gestion/09-seguimiento}
+\input{gestion/10-medicion}
+\input{gestion/11-estado}
+\sinprefijo
+\FloatBarrier
+
+\titulosapartetrue
+\documento{Plan integral del proyecto}{Documento de consolidación técnica y de gestión, versión 1.4}{Corte de revisión: 13 de noviembre de 2026; fuente: \cod{documentacion-integral/\allowbreak plan-integral.tex}}
+\input{partes/plan-integral}
+\FloatBarrier
+
+\documento{Método PERT, ruta crítica y COCOMO}{Gestión de Proyectos de Software}{Fuente: \cod{documentacion-integral/\allowbreak pert-ruta-critica.tex}, con las tablas que generan sus scripts}
+\input{partes/pert-ruta-critica}
+\FloatBarrier
+\titulosapartefalse
+
+% ===========================================================================
+\part{Sistema}
+
+\documento{Documentación técnica del sistema}{Repositorio \cod{escanea-y-entra}}{Estado al 14 de diciembre de 2026; fuente: \cod{documentacion-sistema/\allowbreak documentacion-sistema.tex}}\label{cap:sistema}
+\input{partes/sistema}
+\FloatBarrier
+
+\documento{Decisiones de arquitectura}{Registros de decisión del repositorio del sistema}{Fuente: \cod{docs/decisiones/} de \cod{escanea-y-entra}}
+Cada decisión de arquitectura del sistema quedó registrada con su contexto,
+lo que se decidió, las alternativas y sus consecuencias. Se reproducen
+completas; el Capítulo~\ref{cap:sistema} las resume.
+\input{partes/decisiones}
+
+% ===========================================================================
+\part{Base de datos}
+
+\chapter{Desarrollo de la base de datos}\label{cap:bd-desarrollo}\global\plantelfalse
+\input{capitulos/bd-desarrollo}
+\FloatBarrier
+
+\documento{Propuesta de base de datos institucional}{Base de datos del sistema de asistencia QR, documento de planeación}{20 de noviembre de 2026; fuente: \cod{fuentes/base-datos-propuesta.md}, copia del documento de Google}\label{cap:bd-propuesta}
+Este capítulo reproduce la propuesta completa. Es un documento de
+planeación: describe la base que se quiere construir, no la que hoy usa el
+servidor (Capítulo~\ref{cap:bd-implementada}). Sus referencias normativas
+(Manual del TecNM, Reglamento de Estudiantes del TESCHA y ley de protección de
+datos del Estado de México) aparecen al final del capítulo como las listó el
+documento original.
+\input{partes/bd-propuesta}
+\FloatBarrier
+
+\documento{Modelo de datos implementado}{Servidor de Escanea y Entra}{Leído de \cod{servidor/app/modelos.py} el 14 de diciembre de 2026}\label{cap:bd-implementada}
+El servidor usa PostgreSQL 16 con un solo esquema. Las tablas se definen con
+SQLAlchemy 2 y cada cambio llega con una migración de Alembic
+(Tabla~\ref{tab:bd-migraciones}). A continuación se lista cada tabla con sus
+columnas, el tipo, si admite nulos y, en las llaves foráneas, la tabla a la
+que apuntan, en el orden en que deben crearse.
+\input{partes/bd-implementada}
+
+% ===========================================================================
+\part{Anexos}
+
+\chapter{Apéndices del protocolo}\global\plantelfalse
+Instrumentos y documentos de apoyo del protocolo de investigación, en el
+orden en que el protocolo los cita.
+\renewcommand{\thesection}{\Alph{section}}
+\input{apendices/a-encuesta}
+\input{apendices/b-entrevista}
+\input{apendices/c-observacion}
+\input{apendices/d-plan-de-accion}
+\input{apendices/e-pruebas-banco}
+\input{apendices/f-requisitos-legales}
+\input{apendices/g-consentimiento}
+\FloatBarrier
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+
+\documento{Glosario del sistema}{Términos del dominio y su nombre en el código}{Fuente: \cod{docs/glosario.md} de \cod{escanea-y-entra}}
+\input{partes/glosario}
+
+\documento{Reglas del TESCHA que usa el sistema}{Normativa aplicada al pase de lista y a los horarios}{Fuente: \cod{docs/reglas-negocio-tescha.md} de \cod{escanea-y-entra}}
+\input{partes/reglas-tescha}
+
+\printbibliography[heading=bibintoc,title=Referencias]
+\end{document}

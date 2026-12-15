@@ -1,0 +1,48 @@
+% Generado por generar.py desde docs/reglas-negocio-tescha.md.
+Fuentes revisadas el 2026-12-07 para contrastar el diseño del pase de lista (\cod{openspec/\allowbreak{}changes/\allowbreak{}archive/\allowbreak{}2026-12-08-pase-lista}, spec vigente en \cod{openspec/\allowbreak{}specs/\allowbreak{}pase-lista}) con la normativa y con cómo opera la escuela. No se copian datos personales ni nombres de docentes.
+
+\section{Normativa: Manual de Lineamientos Académico-Administrativos del TecNM}
+El TESCHA es un tecnológico descentralizado del Estado de México y sigue los lineamientos del Tecnológico Nacional de México. El capítulo 5, «Lineamiento para el proceso de evaluación y acreditación de asignaturas» (copia en el sitio del TecNM campus Ocotlán), establece:
+
+\begin{itemize}
+\item \textbf{No fija un porcentaje mínimo de asistencia} ni reglas generales de retardo o tolerancia de entrada a clase. Lo que se evalúa son competencias, con la instrumentación didáctica que presenta cada profesor.
+\item \textbf{5.4.5.6:} el estudiante debe presentarse en el lugar, fecha y hora de la actividad que genera la evidencia de una competencia; si no, no se le considera para esa evaluación, «salvo situaciones justificadas».
+\item \textbf{5.4.1.3:} un curso semestral dura 16 semanas.
+\item \textbf{5.4.2:} curso ordinario (primera vez), de repetición y especial; modalidad presencial o semipresencial.
+\end{itemize}
+\textbf{Consecuencias para el diseño:}
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{7.55cm}P{7.55cm}@{}}
+\toprule
+\textbf{Regla} & \textbf{Cómo la refleja el sistema} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Sin regla general de asistencia; cada profesor define la suya & Tolerancias por curso que fija el profesor (\cod{presente} hasta 10 min y \cod{retardo} hasta 20 por omisión), no una variable de toda la escuela \\
+Las faltas se pueden justificar & Estado \cod{justificada} como corrección encadenada a la falta, sin borrarla \\
+La asistencia importa sobre todo cuando hay evidencia de evaluación & El reporte por alumno da conteos y porcentaje; ninguna regla automática lo deja sin derecho a evaluación \\
+Curso ordinario, de repetición o especial & Fuera de este cambio (lo cubre \cod{inscripciones.tipo\_\allowbreak{}curso} en el documento de la base de asistencia) \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\section{Cómo se organizan los horarios (plantilla de horarios 2026-1)}
+\begin{itemize}
+\item Cada \textbf{grupo} tiene una clave numérica de 4 dígitos (por ejemplo, \cod{4101}: primer semestre) y un salón base.
+\item Cada materia del grupo tiene un docente y \textbf{bloques semanales de 1 a 3 horas en punto}; una materia puede tener \textbf{dos bloques el mismo día} y cada bloque puede estar en un \textbf{aula distinta} (salón, laboratorio).
+\item La tutoría aparece como una materia más del horario.
+\item Los periodos se nombran \cod{AAAA-1} y \cod{AAAA-2} (convocatorias de reinscripción).
+\end{itemize}
+\textbf{Consecuencias para el diseño:} \cod{horarios} guarda un renglón por bloque con su aula; la referencia de la sesión busca el bloque del día más cercano a la apertura (dos bloques el mismo día no se confunden); la clave del curso en los CSV puede ser \cod{periodo-grupo-materia}.
+
+\section{La escuela y la carrera}
+\begin{itemize}
+\item Ingeniería Informática (código \cod{IINF} en las listas de aceptados) se ofrece en modalidad escolarizada y semipresencial (convocatoria de nuevo ingreso 2024-1, aceptados 2025-2).
+\item En 2022 las carreras con más estudiantes eran Sistemas Computacionales, Industrial y Electromecánica (revista TESCHA 2022).
+\end{itemize}
+\section{Pendiente de confirmar con la escuela}
+\begin{itemize}
+\item Si el TESCHA tiene un reglamento interno de asistencia más estricto que el del TecNM (por ejemplo, un porcentaje mínimo o una equivalencia de retardos a faltas). Si existe, se aplica en los reportes.
+\item Cómo se pasa lista en los grupos semipresenciales (días y horas de asistencia).
+\end{itemize}

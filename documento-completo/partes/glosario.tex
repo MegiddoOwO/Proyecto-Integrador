@@ -1,0 +1,30 @@
+% Generado por generar.py desde docs/glosario.md.
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{2.47cm}P{6.93cm}P{5.45cm}@{}}
+\toprule
+\textbf{Término} & \textbf{Significado} & \textbf{En el código} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Estudiante & Persona del padrón que puede entrar & \cod{Estudiante}, \cod{estudiantes} \\
+Padrón & Lista de estudiantes y su estado & \cod{padron} \\
+Lector & Dispositivo que lee el código en el acceso y lo envía al servidor & \cod{Lector}, \cod{lectores} \\
+Kiosco & Celular o tablet fijo que actúa como lector (v1) & tipo \cod{kiosco\_\allowbreak{}web} \\
+Código & Contenido del QR dinámico: \cod{EYE1.<id>.<paso>.<firma>} & \cod{codigo\_\allowbreak{}qr} \\
+Paso & Ventana de tiempo de un código: \cod{floor(unix /\allowbreak{} periodo)} & \cod{paso} \\
+Periodo & Duración de un paso (15 s por omisión) & \cod{EYE\_\allowbreak{}PERIODO\_\allowbreak{}S} \\
+Tolerancia & Pasos anteriores que todavía se aceptan & \cod{EYE\_\allowbreak{}TOLERANCIA\_\allowbreak{}PASOS} \\
+Clave maestra & Secreto del servidor del que se deriva la clave de cada estudiante & \cod{servidor/\allowbreak{}llaves/\allowbreak{}maestra.key} \\
+Versión de secreto & Contador por estudiante; al renovarlo se invalidan sus códigos anteriores & \cod{version\_\allowbreak{}secreto} \\
+Intento & Cada validación que recibe el servidor, aceptada o rechazada & \cod{Intento}, \cod{intentos} \\
+Decisión & \cod{acepta} o \cod{rechaza} & \cod{decision} \\
+Motivo & Por qué se rechazó: \cod{formato\_\allowbreak{}invalido}, \cod{firma\_\allowbreak{}invalida}, \cod{vencido}, \cod{estudiante\_\allowbreak{}inactivo}, \cod{reutilizado} & \cod{motivo} \\
+Diferido & Intento leído sin red y enviado después; nunca abre & \cod{diferido} \\
+\cod{id\_\allowbreak{}local} & Identificador que el lector asigna a cada lectura, para que el reenvío sea idempotente & \cod{id\_\allowbreak{}local} \\
+Política & Factores que exige un lector: \cod{qr} (hoy), \cod{facial}, \cod{qr+facial} & \cod{politica} \\
+Factor / verificador & Una forma de comprobar identidad (QR, rostro) & \cod{Verificador} \\
+Tecnología & Factores con que se decidió un intento, como en el CSV de las pruebas de banco & \cod{tecnologia} \\
+\end{longtable}}
+\addtocounter{table}{-1}
+

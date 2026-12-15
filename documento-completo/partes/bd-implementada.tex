@@ -1,0 +1,344 @@
+% Generado por generar.py desde servidor/app/modelos.py de escanea-y-entra.
+\subsubsection*{\cod{estudiantes}}
+Solo los datos necesarios para identificar al estudiante (AC-3.5).
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{5.56cm}P{4.03cm}P{2.2cm}P{2.81cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{matricula} & \cod{varchar(20)} & no & — \\
+\cod{nombre} & \cod{varchar(80)} & no & — \\
+\cod{apellidos} & \cod{varchar(120)} & no & — \\
+\cod{activo} & \cod{boolean} & no & — \\
+\cod{version\_\allowbreak{}secreto} & \cod{integer} & no & — \\
+\cod{alta\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{baja\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\cod{hash\_\allowbreak{}contrasena} & \cod{varchar(255)} & sí & — \\
+\cod{intentos\_\allowbreak{}fallidos} & \cod{integer} & no & — \\
+\cod{bloqueado\_\allowbreak{}hasta} & \cod{datetime} & sí & — \\
+\cod{aviso\_\allowbreak{}version} & \cod{integer} & sí & — \\
+\cod{aviso\_\allowbreak{}aceptado\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\cod{seq} & \cod{bigint} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{lectores}}
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{5.93cm}P{3.87cm}P{2.1cm}P{2.69cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{nombre} & \cod{varchar(60)} & no & — \\
+\cod{ubicacion} & \cod{varchar(120)} & no & — \\
+\cod{tipo} & \cod{varchar(20)} & no & — \\
+\cod{politica} & \cod{varchar(40)} & no & — \\
+\cod{hash\_\allowbreak{}token} & \cod{varchar(64)} & no & — \\
+\cod{activo} & \cod{boolean} & no & — \\
+\cod{alta\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{persona\_\allowbreak{}responsable} & \cod{varchar(120)} & sí & — \\
+\cod{desfase\_\allowbreak{}reloj\_\allowbreak{}ms} & \cod{bigint} & sí & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{usuarios}}
+Personal con acceso al panel. Tabla aparte del padrón (panel-web).
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{5.16cm}P{4.21cm}P{2.3cm}P{2.93cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{usuario} & \cod{varchar(60)} & no & — \\
+\cod{nombre} & \cod{varchar(120)} & no & — \\
+\cod{rol} & \cod{varchar(20)} & no & — \\
+\cod{hash\_\allowbreak{}contrasena} & \cod{varchar(255)} & no & — \\
+\cod{activo} & \cod{boolean} & no & — \\
+\cod{alta\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{activaciones}}
+Código de un solo uso para que el estudiante defina su contraseña.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.53cm}P{3.89cm}P{2.3cm}P{3.89cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & no & \cod{estudiantes} \\
+\cod{hash\_\allowbreak{}codigo} & \cod{varchar(64)} & no & — \\
+\cod{creado\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{vence\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{usado\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{bitacora}}
+Quién hizo cada acción administrativa del panel.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.0cm}P{4.71cm}P{2.59cm}P{3.3cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{bigint} & no & — \\
+\cod{usuario\_\allowbreak{}id} & \cod{integer} & no & \cod{usuarios} \\
+\cod{accion} & \cod{varchar(40)} & no & — \\
+\cod{objetivo} & \cod{varchar(120)} & no & — \\
+\cod{en} & \cod{datetime} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{consentimientos\_biometricos}}
+El consentimiento expreso y por escrito para el rostro (piloto-facial). El papel firmado se guarda fuera del sistema; aquí queda el folio, quién lo recibió y si se revocó.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{5.34cm}P{3.58cm}P{2.1cm}P{3.58cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & no & \cod{estudiantes} \\
+\cod{otorgado\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{folio} & \cod{varchar(40)} & no & — \\
+\cod{version\_\allowbreak{}documento} & \cod{varchar(20)} & no & — \\
+\cod{recibido\_\allowbreak{}por} & \cod{integer} & no & \cod{usuarios} \\
+\cod{revocado\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{cursos}}
+Una materia que un profesor imparte a un grupo en un periodo (pase-lista). Materia, grupo y periodo van como texto: los catálogos del documento de la base de asistencia quedan fuera de este cambio.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{5.75cm}P{3.95cm}P{2.15cm}P{2.75cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{clave} & \cod{varchar(40)} & no & — \\
+\cod{materia} & \cod{varchar(120)} & no & — \\
+\cod{grupo} & \cod{varchar(40)} & no & — \\
+\cod{periodo} & \cod{varchar(40)} & no & — \\
+\cod{profesor\_\allowbreak{}id} & \cod{integer} & no & \cod{usuarios} \\
+\cod{minutos\_\allowbreak{}tolerancia} & \cod{integer} & no & — \\
+\cod{minutos\_\allowbreak{}retardo} & \cod{integer} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{intentos}}
+Cada validación recibida, aceptada o rechazada (AC-4.1).
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.64cm}P{4.03cm}P{2.2cm}P{3.73cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{char(32)} & no & — \\
+\cod{lector\_\allowbreak{}id} & \cod{integer} & no & \cod{lectores} \\
+\cod{id\_\allowbreak{}local} & \cod{varchar(64)} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & sí & \cod{estudiantes} \\
+\cod{paso} & \cod{bigint} & sí & — \\
+\cod{tecnologia} & \cod{varchar(40)} & no & — \\
+\cod{decision} & \cod{varchar(10)} & no & — \\
+\cod{motivo} & \cod{varchar(30)} & sí & — \\
+\cod{mensaje} & \cod{varchar(120)} & no & — \\
+\cod{abrir} & \cod{boolean} & no & — \\
+\cod{diferido} & \cod{boolean} & no & — \\
+\cod{leido\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{recibido\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{decidido\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{decision\_\allowbreak{}local} & \cod{varchar(10)} & sí & — \\
+\cod{motivo\_\allowbreak{}local} & \cod{varchar(30)} & sí & — \\
+\cod{origen} & \cod{varchar(10)} & no & — \\
+\cod{anomalia} & \cod{boolean} & no & — \\
+\cod{revisar\_\allowbreak{}hora} & \cod{boolean} & no & — \\
+\cod{similitud} & \cod{float} & sí & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{plantillas\_faciales}}
+El vector de un estudiante para un motor. Nunca la foto (AC-3.5): solo números.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.53cm}P{3.89cm}P{2.3cm}P{3.89cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & no & \cod{estudiantes} \\
+\cod{motor} & \cod{varchar(30)} & no & — \\
+\cod{vector} & \cod{blob} & no & — \\
+\cod{capturas} & \cod{smallint} & no & — \\
+\cod{creada\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{telefonos}}
+Un teléfono del estudiante: solo su llave pública ECDSA P-256 (validacion-sin-conexion). La llave privada nunca sale del teléfono. Hasta 3 por estudiante.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.43cm}P{4.12cm}P{2.25cm}P{3.81cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & no & \cod{estudiantes} \\
+\cod{llave\_\allowbreak{}publica} & \cod{blob} & no & — \\
+\cod{nombre} & \cod{varchar(200)} & no & — \\
+\cod{alta\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{revocado\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\cod{seq} & \cod{bigint} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{horarios}}
+Un bloque semanal de un curso.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.6cm}P{4.26cm}P{2.52cm}P{3.22cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{integer} & no & — \\
+\cod{curso\_\allowbreak{}id} & \cod{integer} & no & \cod{cursos} \\
+\cod{dia\_\allowbreak{}semana} & \cod{smallint} & no & — \\
+\cod{hora\_\allowbreak{}inicio} & \cod{time} & no & — \\
+\cod{hora\_\allowbreak{}fin} & \cod{time} & no & — \\
+\cod{aula} & \cod{varchar(40)} & sí & — \\
+\cod{eliminado\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{inscripciones}}
+Un estudiante del padrón en un curso; la baja deja la fila y sus marcas.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.95cm}P{2.87cm}P{2.52cm}P{4.26cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{bigint} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & no & \cod{estudiantes} \\
+\cod{curso\_\allowbreak{}id} & \cod{integer} & no & \cod{cursos} \\
+\cod{alta\_\allowbreak{}en} & \cod{date} & no & — \\
+\cod{baja\_\allowbreak{}en} & \cod{date} & sí & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{sesiones\_clase}}
+Una clase concreta. El id lo genera el celular del profesor: reenviarla no la duplica.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{6.25cm}P{3.0cm}P{2.35cm}P{3.0cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{char(32)} & no & — \\
+\cod{curso\_\allowbreak{}id} & \cod{integer} & no & \cod{cursos} \\
+\cod{fecha} & \cod{date} & no & — \\
+\cod{iniciada\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{referencia\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{terminada\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\cod{minutos\_\allowbreak{}tolerancia} & \cod{integer} & no & — \\
+\cod{minutos\_\allowbreak{}retardo} & \cod{integer} & no & — \\
+\cod{abierta\_\allowbreak{}por} & \cod{integer} & no & \cod{usuarios} \\
+\cod{recibido\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{asistencias}}
+Una marca del pase de lista. No se edita: una corrección es otra marca que apunta a esta.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.86cm}P{3.44cm}P{2.02cm}P{4.29cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{char(32)} & no & — \\
+\cod{sesion\_\allowbreak{}id} & \cod{char(32)} & no & \cod{sesiones\_\allowbreak{}clase} \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & no & \cod{estudiantes} \\
+\cod{estado} & \cod{varchar(12)} & no & — \\
+\cod{metodo} & \cod{varchar(6)} & no & — \\
+\cod{corrige\_\allowbreak{}a} & \cod{char(32)} & sí & \cod{asistencias} \\
+\cod{hora\_\allowbreak{}dispositivo} & \cod{datetime} & no & — \\
+\cod{hora\_\allowbreak{}corregida} & \cod{datetime} & no & — \\
+\cod{recibido\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{revisar} & \cod{boolean} & no & — \\
+\end{longtable}}
+\addtocounter{table}{-1}
+
+\subsubsection*{\cod{marcas\_fuera\_de\_lista}}
+Asistencia de un alumno que no estaba en la lista del profesor (pase-lista). Se guarda siempre; Control Escolar decide si lo inscribe. El id lo genera el celular: reenviarla no la duplica.
+
+{\small\setstretch{1.05}
+\begin{longtable}{@{}P{4.86cm}P{3.44cm}P{2.02cm}P{4.29cm}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Referencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{id (llave)} & \cod{char(32)} & no & — \\
+\cod{sesion\_\allowbreak{}id} & \cod{char(32)} & no & \cod{sesiones\_\allowbreak{}clase} \\
+\cod{matricula} & \cod{varchar(20)} & no & — \\
+\cod{estudiante\_\allowbreak{}id} & \cod{integer} & sí & \cod{estudiantes} \\
+\cod{estado} & \cod{varchar(12)} & no & — \\
+\cod{hora\_\allowbreak{}dispositivo} & \cod{datetime} & no & — \\
+\cod{hora\_\allowbreak{}corregida} & \cod{datetime} & no & — \\
+\cod{verificacion} & \cod{varchar(12)} & no & — \\
+\cod{registrada\_\allowbreak{}por} & \cod{integer} & no & \cod{usuarios} \\
+\cod{recibido\_\allowbreak{}en} & \cod{datetime} & no & — \\
+\cod{resolucion} & \cod{varchar(10)} & no & — \\
+\cod{resuelta\_\allowbreak{}por} & \cod{integer} & sí & \cod{usuarios} \\
+\cod{resuelta\_\allowbreak{}en} & \cod{datetime} & sí & — \\
+\cod{asistencia\_\allowbreak{}id} & \cod{char(32)} & sí & \cod{asistencias} \\
+\end{longtable}}
+\addtocounter{table}{-1}
