@@ -18,3 +18,4 @@ tmp/
 
 # Configuración personal de Claude Code
 .claude/settings.local.json
+*-SAVE-ERROR

@@ -1,0 +1,59 @@
+% Generado por generar.py desde docs/decisiones/ de escanea-y-entra.
+\section*{0001. Stack del servidor: Python, FastAPI y PostgreSQL}
+\begin{itemize}
+\item \textbf{Estado:} aceptada (26 nov 2026)
+\item \textbf{Contexto:} el plan integral dejaba pendiente el lenguaje del servidor, la base de datos y las herramientas web (actividad K). El prototipo facial está en Python.
+\item \textbf{Decisión:} Python ≥3.12 con FastAPI, SQLAlchemy 2, Alembic y PostgreSQL, administrado con uv. Panel y páginas con Jinja2 + HTMX, renderizados en el servidor.
+\item \textbf{Consecuencias:} hay un solo lenguaje con el experimento facial, cuyo motor se puede importar directo. No hay que mantener un proyecto de frontend aparte, y cargar en menos de 3 s (AC-1.3) es fácil con páginas ligeras. Una SPA, si algún día hace falta, consumiría la misma API.
+\end{itemize}
+
+\section*{0002. Lector agnóstico, con un kiosco web como v1}
+\begin{itemize}
+\item \textbf{Estado:} aceptada (26 nov 2026)
+\item \textbf{Contexto:} la documentación proponía un ESP32-CAM que capturara y decodificara el QR. En las pruebas, el ESP32-CAM no codificaba la imagen de forma nativa y traer el cuadro tardaba demasiado para el reconocimiento facial.
+\item \textbf{Decisión:} el servidor expone un único contrato, \cod{POST /\allowbreak{}lector/\allowbreak{}v1/\allowbreak{}validaciones}, con un token por lector. El lector v1 es un celular o tablet fijo con una página en modo kiosco que decodifica el QR en el navegador. El ESP32-CAM disponible queda como lector \textbf{solo de QR} alternativo. El torniquete lo controla un ESP32 sin cámara.
+\item \textbf{Consecuencias:} se puede comparar kiosco frente a ESP32-CAM en la matriz CP-03 sin tocar el servidor. El mismo celular del kiosco servirá para el facial. Los textos del protocolo que dicen «ESP32-CAM» deben actualizarse para decir «lector (kiosco o ESP32-CAM)».
+\end{itemize}
+
+\section*{0003. Código \cod{EYE1} con HMAC-SHA256 truncado, emitido por el servidor}
+\begin{itemize}
+\item \textbf{Estado:} aceptada (26 nov 2026); reemplazada en parte por la ADR 0005 para validar sin conexión.
+\item \textbf{Contexto:} AC-3.1, AC-3.2 y AC-3.4 piden rechazar los códigos vencidos y alterados, y que la clave no salga del servidor. El QR debe ser pequeño para leerse rápido.
+\item \textbf{Decisión:} el código es \cod{EYE1.<id>.<paso>.<firma>}, con un paso de 15 s al estilo TOTP y una firma HMAC-SHA256 truncada a 128 bits. La clave por estudiante se deriva de la clave maestra y de su versión de secreto. El servidor emite cada código; el celular no tiene la clave.
+\item \textbf{Alternativas:} TOTP de 6 dígitos (pocas combinaciones); Ed25519 para validar sin conexión (no hace falta, y la firma es de 64 bytes).
+\item \textbf{Consecuencias:} la página del estudiante necesita conexión (ya es una condición de viabilidad que mide el diagnóstico). Una captura vive como máximo unos 45 s. No impide prestar el celular, y por eso existe \cod{qr+facial}.
+\end{itemize}
+
+\section*{0004. Verificación por factores y políticas por lector}
+\begin{itemize}
+\item \textbf{Estado:} aceptada (26 nov 2026)
+\item \textbf{Contexto:} el reconocimiento facial será la siguiente versión o un factor combinado con el QR.
+\item \textbf{Decisión:} el dominio define un protocolo \cod{Verificador}. Cada lector tiene una \cod{politica} (lista de factores) y cada intento guarda su \cod{tecnologia} (\cod{qr}, \cod{facial-<motor>}, \cod{qr+facial}).
+\item \textbf{Consecuencias:} agregar el facial es agregar un verificador y una política, sin cambiar el esquema de intentos ni el contrato v1. La evidencia facial viajará como campos opcionales del contrato.
+\end{itemize}
+
+\section*{0005. Código \cod{EYE2} firmado en el teléfono con una llave propia}
+\begin{itemize}
+\item \textbf{Estado:} aceptada (6 dic 2026). Reemplaza en parte a la ADR 0003.
+\item \textbf{Contexto:} en el TESCHA solo hay internet en los edificios principales; en la entrada no. Con \cod{EYE1} (ADR 0003) el servidor emite cada código, así que sin red el estudiante no tiene código y el lector no puede validar. La entrada no debe depender de la red.
+\item \textbf{Decisión:}
+\begin{itemize}
+\item Cada teléfono del estudiante crea, al iniciar sesión, un par de llaves ECDSA P-256 con WebCrypto, con la privada \textbf{no exportable}, y registra solo la pública. Hasta 3 teléfonos por estudiante; la cuenta es la forma de recuperar el QR.
+\item El teléfono genera sin red \cod{EYE2.<estudiante>.<telefono>.<hora>.<firma>} cada 15 s (unos 106 caracteres). La firma es \cod{r||s} en base64url.
+\item El celular del guardia guarda solo llaves públicas y valida sin red: firma, ±120 s y repetidos. El servidor vuelve a verificar al sincronizar.
+\item La clave maestra sigue sin salir del servidor y sigue firmando \cod{EYE1}, que convive con \cod{EYE2} hasta que este pase el piloto.
+\end{itemize}
+\item \textbf{Alternativas:}
+\begin{itemize}
+\item HMAC con la clave en el celular del guardia: perder ese celular permitiría falsificar a cualquier estudiante.
+\item Lotes de códigos futuros firmados por el servidor: un lote copiado a otro teléfono sirve igual; no liga el código al teléfono.
+\item Ed25519: firma igual de corta, pero su soporte en WebCrypto es más reciente que el de P-256.
+\end{itemize}
+\item \textbf{Consecuencias:}
+\begin{itemize}
+\item AC-3.4 se cumple de otra forma: ninguna llave privada sale de donde se creó (la maestra del servidor, la de cada teléfono del teléfono).
+\item Una captura vale hasta 2 minutos y puede usarse en otro acceso sin red; se detecta al sincronizar (anomalía) y el guardia ve el nombre.
+\item Si el navegador borra sus datos, se pierde la llave y el estudiante inicia sesión otra vez con conexión. En Chrome de Android el almacenamiento persistente no siempre se concede.
+\item Probado en Firefox de Android (ver \cod{docs/\allowbreak{}trazabilidad.md}); falta Safari de iPhone.
+\end{itemize}
+\end{itemize}

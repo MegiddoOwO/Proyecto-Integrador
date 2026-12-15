@@ -1,0 +1,1044 @@
+[
+ {
+  "tabla": "estudiantes",
+  "doc": "Solo los datos necesarios para identificar al estudiante (AC-3.5).",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "matricula",
+    "tipo": "varchar(20)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "nombre",
+    "tipo": "varchar(80)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "apellidos",
+    "tipo": "varchar(120)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "activo",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "version_secreto",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "alta_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "baja_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hash_contrasena",
+    "tipo": "varchar(255)",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "intentos_fallidos",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "bloqueado_hasta",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "aviso_version",
+    "tipo": "integer",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "aviso_aceptado_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "seq",
+    "tipo": "bigint",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "lectores",
+  "doc": "",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "nombre",
+    "tipo": "varchar(60)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "ubicacion",
+    "tipo": "varchar(120)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "tipo",
+    "tipo": "varchar(20)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "politica",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hash_token",
+    "tipo": "varchar(64)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "activo",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "alta_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "persona_responsable",
+    "tipo": "varchar(120)",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "desfase_reloj_ms",
+    "tipo": "bigint",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "usuarios",
+  "doc": "Personal con acceso al panel. Tabla aparte del padrón (panel-web).",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "usuario",
+    "tipo": "varchar(60)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "nombre",
+    "tipo": "varchar(120)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "rol",
+    "tipo": "varchar(20)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hash_contrasena",
+    "tipo": "varchar(255)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "activo",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "alta_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "activaciones",
+  "doc": "Código de un solo uso para que el estudiante defina su contraseña.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "hash_codigo",
+    "tipo": "varchar(64)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "creado_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "vence_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "usado_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "bitacora",
+  "doc": "Quién hizo cada acción administrativa del panel.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "bigint",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "usuario_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "usuarios"
+   },
+   {
+    "nombre": "accion",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "objetivo",
+    "tipo": "varchar(120)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "consentimientos_biometricos",
+  "doc": "El consentimiento expreso y por escrito para el rostro (piloto-facial). El papel firmado se\nguarda fuera del sistema; aquí queda el folio, quién lo recibió y si se revocó.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "otorgado_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "folio",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "version_documento",
+    "tipo": "varchar(20)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "recibido_por",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "usuarios"
+   },
+   {
+    "nombre": "revocado_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "cursos",
+  "doc": "Una materia que un profesor imparte a un grupo en un periodo (pase-lista).\n\nMateria, grupo y periodo van como texto: los catálogos del documento de la base de asistencia\nquedan fuera de este cambio.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "clave",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "materia",
+    "tipo": "varchar(120)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "grupo",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "periodo",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "profesor_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "usuarios"
+   },
+   {
+    "nombre": "minutos_tolerancia",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "minutos_retardo",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "intentos",
+  "doc": "Cada validación recibida, aceptada o rechazada (AC-4.1).",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "char(32)",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "lector_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "lectores"
+   },
+   {
+    "nombre": "id_local",
+    "tipo": "varchar(64)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": true,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "paso",
+    "tipo": "bigint",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "tecnologia",
+    "tipo": "varchar(40)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "decision",
+    "tipo": "varchar(10)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "motivo",
+    "tipo": "varchar(30)",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "mensaje",
+    "tipo": "varchar(120)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "abrir",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "diferido",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "leido_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "recibido_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "decidido_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "decision_local",
+    "tipo": "varchar(10)",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "motivo_local",
+    "tipo": "varchar(30)",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "origen",
+    "tipo": "varchar(10)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "anomalia",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "revisar_hora",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "similitud",
+    "tipo": "float",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "plantillas_faciales",
+  "doc": "El vector de un estudiante para un motor. Nunca la foto (AC-3.5): solo números.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "motor",
+    "tipo": "varchar(30)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "vector",
+    "tipo": "blob",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "capturas",
+    "tipo": "smallint",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "creada_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "telefonos",
+  "doc": "Un teléfono del estudiante: solo su llave pública ECDSA P-256 (validacion-sin-conexion).\n\nLa llave privada nunca sale del teléfono. Hasta 3 por estudiante.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "llave_publica",
+    "tipo": "blob",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "nombre",
+    "tipo": "varchar(200)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "alta_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "revocado_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "seq",
+    "tipo": "bigint",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "horarios",
+  "doc": "Un bloque semanal de un curso.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "curso_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "cursos"
+   },
+   {
+    "nombre": "dia_semana",
+    "tipo": "smallint",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hora_inicio",
+    "tipo": "time",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hora_fin",
+    "tipo": "time",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "aula",
+    "tipo": "varchar(40)",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "eliminado_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "inscripciones",
+  "doc": "Un estudiante del padrón en un curso; la baja deja la fila y sus marcas.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "bigint",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "curso_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "cursos"
+   },
+   {
+    "nombre": "alta_en",
+    "tipo": "date",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "baja_en",
+    "tipo": "date",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "sesiones_clase",
+  "doc": "Una clase concreta. El id lo genera el celular del profesor: reenviarla no la duplica.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "char(32)",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "curso_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "cursos"
+   },
+   {
+    "nombre": "fecha",
+    "tipo": "date",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "iniciada_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "referencia_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "terminada_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "minutos_tolerancia",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "minutos_retardo",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "abierta_por",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "usuarios"
+   },
+   {
+    "nombre": "recibido_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "asistencias",
+  "doc": "Una marca del pase de lista. No se edita: una corrección es otra marca que apunta a esta.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "char(32)",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "sesion_id",
+    "tipo": "char(32)",
+    "nulo": false,
+    "llave": false,
+    "fk": "sesiones_clase"
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "estado",
+    "tipo": "varchar(12)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "metodo",
+    "tipo": "varchar(6)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "corrige_a",
+    "tipo": "char(32)",
+    "nulo": true,
+    "llave": false,
+    "fk": "asistencias"
+   },
+   {
+    "nombre": "hora_dispositivo",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hora_corregida",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "recibido_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "revisar",
+    "tipo": "boolean",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   }
+  ]
+ },
+ {
+  "tabla": "marcas_fuera_de_lista",
+  "doc": "Asistencia de un alumno que no estaba en la lista del profesor (pase-lista). Se guarda siempre;\nControl Escolar decide si lo inscribe. El id lo genera el celular: reenviarla no la duplica.",
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "char(32)",
+    "nulo": false,
+    "llave": true,
+    "fk": ""
+   },
+   {
+    "nombre": "sesion_id",
+    "tipo": "char(32)",
+    "nulo": false,
+    "llave": false,
+    "fk": "sesiones_clase"
+   },
+   {
+    "nombre": "matricula",
+    "tipo": "varchar(20)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "estudiante_id",
+    "tipo": "integer",
+    "nulo": true,
+    "llave": false,
+    "fk": "estudiantes"
+   },
+   {
+    "nombre": "estado",
+    "tipo": "varchar(12)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hora_dispositivo",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "hora_corregida",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "verificacion",
+    "tipo": "varchar(12)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "registrada_por",
+    "tipo": "integer",
+    "nulo": false,
+    "llave": false,
+    "fk": "usuarios"
+   },
+   {
+    "nombre": "recibido_en",
+    "tipo": "datetime",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "resolucion",
+    "tipo": "varchar(10)",
+    "nulo": false,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "resuelta_por",
+    "tipo": "integer",
+    "nulo": true,
+    "llave": false,
+    "fk": "usuarios"
+   },
+   {
+    "nombre": "resuelta_en",
+    "tipo": "datetime",
+    "nulo": true,
+    "llave": false,
+    "fk": ""
+   },
+   {
+    "nombre": "asistencia_id",
+    "tipo": "char(32)",
+    "nulo": true,
+    "llave": false,
+    "fk": "asistencias"
+   }
+  ]
+ }
+]

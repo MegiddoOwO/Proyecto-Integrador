@@ -1,0 +1,126 @@
+% Cómo se desarrolló la base de datos: propuesta, modelo implementado y relación.
+La base de datos se trabajó por dos caminos que se encuentran en un punto. Por
+un lado, una \textbf{propuesta amplia} de 61 tablas, escrita el 20 de
+noviembre de 2026 como documento de planeación, que mira más allá del acceso:
+quiere que el \tescha{} detecte a tiempo a los estudiantes en riesgo de
+deserción. Por otro, el \textbf{modelo implementado} en el servidor de Escanea
+y Entra, que creció de 4 a 15 tablas entre el 26 de noviembre y el 8 de
+diciembre conforme se construía cada funcionalidad. El punto de unión es el
+registro de entradas: lo que la propuesta llama \cod{eventos\_puerta} es lo
+que el sistema ya guarda en \cod{intentos}.
+
+\section{La propuesta: una base para prevenir la deserción}
+La propuesta parte de que la deserción rara vez se decide en un día: se
+anuncia con faltas, entregas que no llegan y unidades reprobadas. Por eso
+registra lo que se espera de cada estudiante (calendario, plan de estudios,
+inscripciones) y lo que realmente pasa (entradas, asistencia a clase,
+entregas y calificaciones por unidad), escucha al estudiante con encuestas y,
+cada noche, convierte todo en alertas para tutoría y en datos para análisis
+sin nombres ni matrículas. Se organiza en seis capas
+(Tabla~\ref{tab:bd-capas}): 46 tablas de operación en el esquema
+\cod{public} y 15 de análisis en el esquema \cod{analitica}.
+
+\begin{table}[H]
+\caption{Capas de la propuesta de base de datos}\label{tab:bd-capas}
+\small\setstretch{1}
+\begin{tabular}{@{}P{4.6cm}P{8.8cm}r@{}}
+\toprule
+Capa & Qué hace & Tablas \\
+\midrule
+L1 Seguridad y acceso & Usuarios, roles, dispositivos, credenciales, seudónimos y bitácoras. & 8 \\
+L2 Padrón, calendario y plan & Periodos, días, turnos, grupos, carreras, planes, materias, cursos, horarios y personas. & 12 \\
+L3 Trayectoria y campo & Alumnos, reinscripciones, inscripciones, calificaciones por unidad, estatus, entradas y asistencia. & 12 \\
+L4 Contexto del alumno & Indicadores y encuestas con nombre o anónimas. & 8 \\
+L5 Capa analítica & Dimensiones, hechos, características semanales y etiquetas de deserción. & 15 \\
+L6 Tutorías & Tutores, reglas de alerta, alertas, intervenciones y canalizaciones. & 6 \\
+\midrule
+Total & & 61 \\
+\bottomrule
+\end{tabular}
+\tablenote{Elaboración propia a partir de la propuesta del 20 de noviembre de
+2026 (Capítulo~\ref{cap:bd-propuesta}).}
+\end{table}
+
+La propuesta ya tomaba varias decisiones que después siguió el sistema: el
+guardia registra la entrada con su propio celular y sin internet; cada
+registro de campo lleva un identificador generado en el dispositivo para que
+reenviar no duplique; las correcciones son registros nuevos y nunca
+ediciones; el celular corrige su reloj con el desfase medido al sincronizar, y
+una misma credencial leída dos veces en dos minutos cuenta una sola vez. Su
+punto de partida era una credencial impresa con QR estático
+(\cod{AQR1}) y dejaba la credencial dinámica para una etapa posterior.
+
+\section{El modelo implementado: de 4 a 15 tablas}
+El servidor no implementó la propuesta completa: empezó por lo que el piloto
+necesitaba y fue agregando tablas con cada cambio, siempre con una migración
+de Alembic y sus pruebas contra PostgreSQL (Tabla~\ref{tab:bd-migraciones}).
+
+\begin{longtable}{@{}P{2.4cm}P{4.6cm}P{8.4cm}@{}}
+\caption{Migraciones del modelo implementado}\label{tab:bd-migraciones}\\
+\toprule
+Fecha & Migración & Qué agregó \\
+\midrule
+\endfirsthead
+\caption[]{Migraciones del modelo implementado (continuación)}\\
+\toprule
+Fecha & Migración & Qué agregó \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+26 nov. 2026 & Esquema inicial & \cod{estudiantes}, \cod{lectores} e \cod{intentos}, con el índice único que permite una sola aceptación por estudiante y código. \\
+26 nov. 2026 & Cuentas de estudiante & \cod{activaciones}, contraseña con Argon2id y aviso de privacidad aceptado. \\
+6 dic. 2026 & Teléfonos y validación sin conexión & \cod{telefonos} con la llave pública de cada celular; decisión local, origen, anomalía y hora por revisar en \cod{intentos}; responsable y desfase de reloj en \cod{lectores}. \\
+6 dic. 2026 & Cursor del padrón & Contador \cod{seq} para que el celular del guardia descargue solo los cambios. \\
+6 dic. 2026 & Usuarios y bitácora & \cod{usuarios} del panel con su rol y \cod{bitacora} de sus acciones. \\
+7 dic. 2026 & Cursos y pase de lista & \cod{cursos}, \cod{horarios}, \cod{inscripciones}, \cod{sesiones\_clase} y \cod{asistencias}. \\
+7 dic. 2026 & Origen credencial & Valor \cod{credencial} en el origen del intento, para la credencial impresa. \\
+7 dic. 2026 & Plantillas faciales & \cod{consentimientos\_biometricos} y \cod{plantillas\_faciales}, solo vectores. \\
+7 dic. 2026 & Nombre del teléfono & Nombre del teléfono hasta 200 caracteres. \\
+8 dic. 2026 & Marcas fuera de lista & \cod{marcas\_fuera\_de\_lista} para alumnos no inscritos en el pase de lista. \\
+\end{longtable}
+\tablenote{Elaboración propia a partir de \cod{servidor/alembic/versions/} y
+del historial del repositorio del sistema.}
+
+\section{Relación entre la propuesta y el modelo implementado}
+La Tabla~\ref{tab:bd-relacion} relaciona cada tabla implementada con su
+equivalente en la propuesta. Siete de las quince tienen una equivalente
+directa; las demás existen porque el sistema resolvió algo que la propuesta no
+contemplaba (el código dinámico desde el primer día, las cuentas de
+estudiante, el reconocimiento facial y las marcas de alumnos fuera de lista).
+
+\begin{longtable}{@{}P{3.8cm}P{3.8cm}P{7.8cm}@{}}
+\caption{Tablas implementadas y su equivalente en la propuesta}\label{tab:bd-relacion}\\
+\toprule
+Implementada & Propuesta & Diferencia \\
+\midrule
+\endfirsthead
+\caption[]{Tablas implementadas y su equivalente en la propuesta (continuación)}\\
+\toprule
+Implementada & Propuesta & Diferencia \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cod{estudiantes} & \cod{personas}, \cod{alumnos} & Solo estudiantes y solo los datos de identificación; \cod{version\_secreto} cumple el papel de \cod{version\_credencial}. Agrega la cuenta web y el aviso aceptado. \\
+\cod{intentos} & \cod{eventos\_puerta} & Guarda también los rechazos con su motivo, la decisión local del celular y la del servidor, la tecnología y la similitud facial. No distingue entrada y salida: el piloto solo registra entradas. \\
+\cod{lectores} & \cod{dispositivos} & Mismo papel: tipo, responsable, token guardado como hash y desfase de reloj. Agrega la política de verificación (\cod{qr} o \cod{qr+facial}). \\
+\cod{usuarios} & \cod{usuarios}, \cod{usuarios\_roles} & Un solo rol por usuario (vigilancia, Control Escolar, administración o profesor), sin alcance por carrera. Argon2id en lugar de scrypt. \\
+\cod{bitacora} & \cod{bitacora}, \cod{accesos\_datos} & Registra acciones del personal; la propuesta separa la bitácora de sincronización de la de consultas a datos sensibles. \\
+\cod{cursos}, \cod{horarios}, \cod{inscripciones} & \cod{cursos}, \cod{horarios}, \cod{inscripciones} & Más simples: el curso guarda materia, grupo y periodo como texto y las tolerancias del profesor; sin plan de estudios, oportunidades ni tipo de curso. \\
+\cod{sesiones\_clase}, \cod{asistencias} & \cod{sesiones\_clase}, \cod{asistencias} & Casi iguales: identificador del dispositivo, hora corregida y correcciones que apuntan a la marca original. \\
+\cod{telefonos} & --- & No existe en la propuesta: la credencial dinámica estaba en una etapa posterior. \\
+\cod{activaciones} & --- & Códigos de un solo uso para crear la cuenta del estudiante. \\
+\cod{marcas\_fuera\_de\_lista} & --- & Alumnos que llegan a una clase sin estar inscritos. \\
+\cod{consentimientos\_biometricos}, \cod{plantillas\_faciales} & --- & El reconocimiento facial no está en la propuesta, que excluye datos biométricos. \\
+\end{longtable}
+\tablenote{Elaboración propia a partir de los dos diccionarios de datos
+(Capítulos~\ref{cap:bd-implementada} y~\ref{cap:bd-propuesta}).}
+
+Quedan fuera del modelo implementado el calendario y el plan de estudios
+(L2), la trayectoria académica completa (calificaciones por unidad, estatus y
+reinscripciones), el contexto del alumno y las encuestas (L4), las tutorías
+(L6) y toda la capa analítica (L5). Son el siguiente paso natural si el
+piloto se amplía hacia la prevención de la deserción: como \cod{intentos} ya
+tiene el mismo contenido que \cod{eventos\_puerta}, la capa analítica puede
+alimentarse de él sin cambiar el registro de entradas.
